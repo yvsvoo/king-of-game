@@ -10,13 +10,16 @@ import { MatchShareModal } from './components/MatchShareModal';
 import { PlayerProfileModal } from './components/PlayerProfileModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { AdminModal } from './components/AdminModal';
+import { PlayerPinModal } from './components/PlayerPinModal';
 
 import { 
   subscribeToPlayers, 
   subscribeToMatches, 
   subscribeToSettings, 
   recordMatch,
-  recalculateModeStats
+  recalculateModeStats,
+  setPlayerPin,
+  clearPlayerPin
 } from './services/firebase';
 import { broadcastMatchPush } from './services/notifications';
 
@@ -44,6 +47,11 @@ export function App() {
   // Scanned match flow
   const [scannedData, setScannedData] = useState(null);
   const [activeShareMatch, setActiveShareMatch] = useState(null);
+
+  // Player PIN prompt: { mode: 'create' | 'verify', player }
+  // Manual match entries need the submitting player's own 4-digit PIN.
+  const [pinPrompt, setPinPrompt] = useState(null);
+  const pendingMatchRef = useRef(null);
 
   // PWA Install Prompt
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -116,6 +124,10 @@ export function App() {
     setCurrentPlayerId(player.id);
     localStorage.setItem('kog_current_user_id', player.id);
     setShowOnboarding(false);
+    // First time: let the player pick their own 4-digit PIN
+    if (!player.pin) {
+      setPinPrompt({ mode: 'create', player });
+    }
   };
 
   // Trigger celebration confetti
@@ -132,8 +144,28 @@ export function App() {
     }
   };
 
-  // Record a match from scan or manual modal
+  // Record a match from scan or manual modal.
+  // Manual entries (scan failed / API offline, so the modal was editable)
+  // need the submitting player's own PIN — auto-scanned results carry the
+  // photo as proof, so they skip the PIN.
   const handleConfirmMatch = async (matchPayload) => {
+    const isManualEntry = Boolean(scannedData?.detection?.apiError);
+    if (isManualEntry) {
+      if (!currentPlayer) {
+        setShowOnboarding(true);
+        return;
+      }
+      pendingMatchRef.current = matchPayload;
+      setPinPrompt({
+        mode: currentPlayer.pin ? 'verify' : 'create',
+        player: currentPlayer
+      });
+      return;
+    }
+    await saveConfirmedMatch(matchPayload);
+  };
+
+  const saveConfirmedMatch = async (matchPayload) => {
     const newMatch = await recordMatch({
       ...matchPayload,
       submittedBy: currentPlayer?.name || 'كينج اوف جيم',
@@ -151,6 +183,32 @@ export function App() {
 
     // Open WhatsApp Share Modal
     setActiveShareMatch(newMatch);
+  };
+
+  // Player PIN modal submit. Returns true on success, false on a wrong PIN.
+  const handlePinSubmit = async (pin) => {
+    if (!pinPrompt) return false;
+    const { mode, player } = pinPrompt;
+    try {
+      if (mode === 'create') {
+        await setPlayerPin(player.id, pin);
+      } else if (String(pin) !== String(player.pin)) {
+        return false;
+      }
+      setPinPrompt(null);
+      const pending = pendingMatchRef.current;
+      pendingMatchRef.current = null;
+      if (pending) await saveConfirmedMatch(pending);
+      return true;
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  };
+
+  const handlePinClose = () => {
+    setPinPrompt(null);
+    pendingMatchRef.current = null;
   };
 
   return (
@@ -317,6 +375,17 @@ export function App() {
           settings={settings}
           onClose={() => setShowAdmin(false)}
           onDataReset={() => {}}
+          onResetPlayerPin={async (id) => { await clearPlayerPin(id); }}
+        />
+      )}
+
+      {/* Player PIN: create on first use, verify before manual entries */}
+      {pinPrompt && (
+        <PlayerPinModal
+          playerName={pinPrompt.player.name}
+          mode={pinPrompt.mode}
+          onSubmit={handlePinSubmit}
+          onClose={handlePinClose}
         />
       )}
 

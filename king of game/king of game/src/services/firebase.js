@@ -860,7 +860,10 @@ export const addPlayer = async ({ name, teams = [], avatar = '⚽', color = '#10
     points_2v2: 0,
     current_streak_2v2: 0,
     best_streak_2v2: 0,
-    fcm_tokens: []
+    fcm_tokens: [],
+    // Player's own 4-digit PIN (null until the player picks one).
+    // Required to confirm a manually entered match; never wiped by resets.
+    pin: null
   };
 
   if (db) {
@@ -887,6 +890,17 @@ export const updatePlayer = async (id, data) => {
     localStorage.setItem(LOCAL_STORAGE_PLAYERS_KEY, JSON.stringify(updated));
     notifyLocal('players', sortPlayersStandings(updated));
   }
+};
+
+// Player's own 4-digit PIN for manual match entries.
+// Stored as a plain 4-digit code on the player doc, like the admin PIN.
+export const setPlayerPin = async (id, pin) => {
+  await updatePlayer(id, { pin: String(pin) });
+};
+
+// Admin reset: clears the PIN so the player picks a new one next time.
+export const clearPlayerPin = async (id) => {
+  await updatePlayer(id, { pin: null });
 };
 
 export const deletePlayer = async (id) => {

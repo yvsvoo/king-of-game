@@ -24,7 +24,8 @@ export const AdminModal = ({
   players = [],
   matches = [],
   settings = {},
-  onDataReset
+  onDataReset,
+  onResetPlayerPin
 }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [pinInput, setPinInput] = useState('');
@@ -123,6 +124,14 @@ export const AdminModal = ({
   const handleDeletePlayer = async (id, name) => {
     if (confirm(`هل أنت متأكد من حذف اللاعب "${name}"؟`)) {
       await deletePlayer(id);
+    }
+  };
+
+  // Admin reset of a player's own PIN: the player picks a new one next time
+  const handleResetPlayerPin = async (id, name) => {
+    if (confirm(`هتمسح رمز "${name}"؟ هيحتاج يختار رمز جديد أول مرة يدخل نتيجة يدوي.`)) {
+      await onResetPlayerPin?.(id);
+      alert(`تم مسح رمز ${name}، هيختار رمز جديد أول مرة.`);
     }
   };
 
@@ -418,11 +427,18 @@ export const AdminModal = ({
                             <div>
                               <span className="font-bold text-slate-200 block">{player.name}</span>
                               <span className="text-[10px] text-slate-400">
-                                {player.teams?.slice(0, 3).join(' • ') || 'بدون فرق'} | {player.points} نقطة
+                                {player.teams?.slice(0, 3).join(' • ') || 'بدون فرق'} | {player.points} نقطة {player.pin ? '• 🔑 ليه رمز' : '• من غير رمز'}
                               </span>
                             </div>
                           </div>
                           <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleResetPlayerPin(player.id, player.name)}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-slate-800 transition"
+                              title="مسح رمز اللاعب (هيختار رمز جديد)"
+                            >
+                              <Key className="w-3.5 h-3.5" />
+                            </button>
                             <button
                               onClick={() => startEditPlayer(player)}
                               className="p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-slate-800 transition"

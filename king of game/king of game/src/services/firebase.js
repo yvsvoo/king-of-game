@@ -132,23 +132,57 @@ const notifyLocal = (channel, data) => {
  * 2. Tens / التعشير count (DESC)
  * 3. Goal Difference (GF - GA) (DESC)
  * 4. Goals For (GF) (DESC)
+ * mode: 'all' (combined stats) | '1vs1' | '2vs2' — sorts by that mode's
+ * per-mode fields, falling back to the combined fields when they don't exist yet.
  */
-export const sortPlayersStandings = (players = []) => {
+export const sortPlayersStandings = (players = [], mode = 'all') => {
+  const suffix = mode === '1vs1' ? '_1v1' : mode === '2vs2' ? '_2v2' : '';
+  const getVal = (p, field) => {
+    if (!suffix) return p[field] || 0;
+    const v = p[field + suffix];
+    return v !== undefined && v !== null ? v : (p[field] || 0);
+  };
   return [...players].sort((a, b) => {
-    const ptsA = a.points || 0;
-    const ptsB = b.points || 0;
+    const ptsA = getVal(a, 'points');
+    const ptsB = getVal(b, 'points');
     if (ptsB !== ptsA) return ptsB - ptsA;
 
-    const tensA = a.tens || 0;
-    const tensB = b.tens || 0;
+    const tensA = getVal(a, 'tens');
+    const tensB = getVal(b, 'tens');
     if (tensB !== tensA) return tensB - tensA;
 
-    const gdA = (a.gf || 0) - (a.ga || 0);
-    const gdB = (b.gf || 0) - (b.ga || 0);
+    const gdA = getVal(a, 'gf') - getVal(a, 'ga');
+    const gdB = getVal(b, 'gf') - getVal(b, 'ga');
     if (gdB !== gdA) return gdB - gdA;
 
-    return (b.gf || 0) - (a.gf || 0);
+    return getVal(b, 'gf') - getVal(a, 'gf');
   });
+};
+
+/**
+ * Stats of one player for a single mode ('1vs1' | '2vs2' | 'all').
+ * Falls back to the combined stats when the per-mode fields don't exist yet
+ * (e.g. before the one-time backfill has run).
+ */
+export const getPlayerModeStats = (player = {}, mode = 'all') => {
+  const suffix = mode === '1vs1' ? '_1v1' : mode === '2vs2' ? '_2v2' : '';
+  const pick = (field) => {
+    if (!suffix) return player[field] || 0;
+    const v = player[field + suffix];
+    return v !== undefined && v !== null ? v : (player[field] || 0);
+  };
+  return {
+    played: pick('played'),
+    won: pick('won'),
+    lost: pick('lost'),
+    drawn: pick('drawn'),
+    tens: pick('tens'),
+    gf: pick('gf'),
+    ga: pick('ga'),
+    points: pick('points'),
+    current_streak: pick('current_streak'),
+    best_streak: pick('best_streak')
+  };
 };
 
 // ---------------- REALTIME SUBSCRIPTIONS ---------------- //
@@ -281,11 +315,21 @@ export const recordMatch = async ({
     streakBroken = true;
   }
 
+  // Per-mode counters (فردي / مالتي): each match also updates the
+  // _1v1 or _2v2 fields so the two tables stay separate.
+  // The combined fields below are updated exactly as before.
+  const modeSuffix = is2vs2 ? '_2v2' : '_1v1';
+
   const calcStats = (p, isWin, isLoss) => {
     const updated = { ...p };
+    const gfAdd = (isWin || (!isLoss && !isWin) ? (isWin ? Math.max(hScore, aScore) : hScore) : Math.min(hScore, aScore));
+    const gaAdd = (isWin || (!isLoss && !isWin) ? (isWin ? Math.min(hScore, aScore) : aScore) : Math.max(hScore, aScore));
     updated.played = (updated.played || 0) + 1;
-    updated.gf = (updated.gf || 0) + (isWin || (!isLoss && !isWin) ? (isWin ? Math.max(hScore, aScore) : hScore) : Math.min(hScore, aScore));
-    updated.ga = (updated.ga || 0) + (isWin || (!isLoss && !isWin) ? (isWin ? Math.min(hScore, aScore) : aScore) : Math.max(hScore, aScore));
+    updated.gf = (updated.gf || 0) + gfAdd;
+    updated.ga = (updated.ga || 0) + gaAdd;
+    updated['played' + modeSuffix] = (updated['played' + modeSuffix] || 0) + 1;
+    updated['gf' + modeSuffix] = (updated['gf' + modeSuffix] || 0) + gfAdd;
+    updated['ga' + modeSuffix] = (updated['ga' + modeSuffix] || 0) + gaAdd;
 
     if (isWin) {
       updated.won = (updated.won || 0) + 1;
@@ -294,13 +338,24 @@ export const recordMatch = async ({
       const prev = updated.current_streak || 0;
       updated.current_streak = prev >= 0 ? prev + 1 : 1;
       updated.best_streak = Math.max(updated.best_streak || 0, updated.current_streak);
+      updated['won' + modeSuffix] = (updated['won' + modeSuffix] || 0) + 1;
+      updated['points' + modeSuffix] = (updated['points' + modeSuffix] || 0) + pointsAwarded;
+      if (isTens) updated['tens' + modeSuffix] = (updated['tens' + modeSuffix] || 0) + 1;
+      const prevM = updated['current_streak' + modeSuffix] || 0;
+      updated['current_streak' + modeSuffix] = prevM >= 0 ? prevM + 1 : 1;
+      updated['best_streak' + modeSuffix] = Math.max(updated['best_streak' + modeSuffix] || 0, updated['current_streak' + modeSuffix]);
     } else if (isLoss) {
       updated.lost = (updated.lost || 0) + 1;
       const prev = updated.current_streak || 0;
       updated.current_streak = prev <= 0 ? prev - 1 : -1;
+      updated['lost' + modeSuffix] = (updated['lost' + modeSuffix] || 0) + 1;
+      const prevM = updated['current_streak' + modeSuffix] || 0;
+      updated['current_streak' + modeSuffix] = prevM <= 0 ? prevM - 1 : -1;
     } else {
       updated.drawn = (updated.drawn || 0) + 1;
       updated.current_streak = 0;
+      updated['drawn' + modeSuffix] = (updated['drawn' + modeSuffix] || 0) + 1;
+      updated['current_streak' + modeSuffix] = 0;
     }
     return updated;
   };
@@ -360,7 +415,27 @@ export const recordMatch = async ({
         ga: p.ga,
         points: p.points,
         current_streak: p.current_streak,
-        best_streak: p.best_streak
+        best_streak: p.best_streak,
+        played_1v1: p.played_1v1 || 0,
+        won_1v1: p.won_1v1 || 0,
+        lost_1v1: p.lost_1v1 || 0,
+        drawn_1v1: p.drawn_1v1 || 0,
+        tens_1v1: p.tens_1v1 || 0,
+        gf_1v1: p.gf_1v1 || 0,
+        ga_1v1: p.ga_1v1 || 0,
+        points_1v1: p.points_1v1 || 0,
+        current_streak_1v1: p.current_streak_1v1 || 0,
+        best_streak_1v1: p.best_streak_1v1 || 0,
+        played_2v2: p.played_2v2 || 0,
+        won_2v2: p.won_2v2 || 0,
+        lost_2v2: p.lost_2v2 || 0,
+        drawn_2v2: p.drawn_2v2 || 0,
+        tens_2v2: p.tens_2v2 || 0,
+        gf_2v2: p.gf_2v2 || 0,
+        ga_2v2: p.ga_2v2 || 0,
+        points_2v2: p.points_2v2 || 0,
+        current_streak_2v2: p.current_streak_2v2 || 0,
+        best_streak_2v2: p.best_streak_2v2 || 0
       });
     });
 
@@ -383,6 +458,121 @@ export const recordMatch = async ({
     notifyLocal('matches', localMatches);
     notifyLocal('players', sortPlayersStandings(updatedPlayers));
     return newMatch;
+  }
+};
+
+// ---------------- PER-MODE STATS (فردي / مالتي) ---------------- //
+
+const zeroModeStats = () => ({
+  played: 0,
+  won: 0,
+  lost: 0,
+  drawn: 0,
+  tens: 0,
+  gf: 0,
+  ga: 0,
+  points: 0,
+  current_streak: 0,
+  best_streak: 0
+});
+
+/**
+ * Pure replay of matches split by mode ('1vs1' / '2vs2').
+ * Matches without a match_type are treated as 1vs1 (all old matches were singles).
+ * Returns { [playerId]: { '1v1': {...stats}, '2v2': {...stats} } }.
+ * Does NOT touch the combined stats.
+ */
+export const computeModeStats = (matches = [], players = []) => {
+  const sortedMatches = [...matches].sort((a, b) => {
+    const tA = a.created_at?.toMillis ? a.created_at.toMillis() : (a.created_at || 0);
+    const tB = b.created_at?.toMillis ? b.created_at.toMillis() : (b.created_at || 0);
+    return tA - tB;
+  });
+
+  const map = {};
+  players.forEach(p => {
+    map[p.id] = { '1v1': zeroModeStats(), '2v2': zeroModeStats() };
+  });
+
+  const applyToSide = (bucket, gf, ga, isWin, isLoss) => {
+    bucket.played++;
+    bucket.gf += gf;
+    bucket.ga += ga;
+    if (isWin) {
+      bucket.won++;
+      if (gf >= 10) bucket.tens++;
+      bucket.points += gf >= 10 ? 2 : 1;
+      bucket.current_streak = bucket.current_streak >= 0 ? bucket.current_streak + 1 : 1;
+      bucket.best_streak = Math.max(bucket.best_streak, bucket.current_streak);
+    } else if (isLoss) {
+      bucket.lost++;
+      bucket.current_streak = bucket.current_streak <= 0 ? bucket.current_streak - 1 : -1;
+    } else {
+      bucket.drawn++;
+      bucket.current_streak = 0;
+    }
+  };
+
+  sortedMatches.forEach(m => {
+    const mode = m.match_type === '2vs2' ? '2v2' : '1v1';
+    const homeIds = m.home_player_ids || [m.home_player_id, m.home_player_id_2].filter(Boolean);
+    const awayIds = m.away_player_ids || [m.away_player_id, m.away_player_id_2].filter(Boolean);
+    if (!homeIds.length || !awayIds.length) return;
+    const hScore = Math.min(25, Math.max(0, Number(m.home_score) || 0));
+    const aScore = Math.min(25, Math.max(0, Number(m.away_score) || 0));
+    const isHomeWinner = hScore > aScore;
+    const isAwayWinner = aScore > hScore;
+    homeIds.forEach(id => {
+      const bucket = map[id] && map[id][mode];
+      if (bucket) applyToSide(bucket, hScore, aScore, isHomeWinner, isAwayWinner);
+    });
+    awayIds.forEach(id => {
+      const bucket = map[id] && map[id][mode];
+      if (bucket) applyToSide(bucket, aScore, hScore, isAwayWinner, isHomeWinner);
+    });
+  });
+
+  return map;
+};
+
+// Flatten per-mode stats into Firestore field names: points_1v1, tens_2v2, ...
+const flattenModeStats = (modeStats) => {
+  const out = {};
+  ['1v1', '2v2'].forEach(mode => {
+    const s = modeStats[mode];
+    const suffix = '_' + mode;
+    out['played' + suffix] = s.played;
+    out['won' + suffix] = s.won;
+    out['lost' + suffix] = s.lost;
+    out['drawn' + suffix] = s.drawn;
+    out['tens' + suffix] = s.tens;
+    out['gf' + suffix] = s.gf;
+    out['ga' + suffix] = s.ga;
+    out['points' + suffix] = s.points;
+    out['current_streak' + suffix] = s.current_streak;
+    out['best_streak' + suffix] = s.best_streak;
+  });
+  return out;
+};
+
+/**
+ * One-time backfill: recomputes ONLY the per-mode fields (_1v1 / _2v2)
+ * from the match history and writes them to the player docs.
+ * Combined points/tens are never touched here, so the current table
+ * cannot change because of the migration.
+ */
+export const recalculateModeStats = async (matches, players) => {
+  const map = computeModeStats(matches, players);
+  if (db) {
+    const batch = writeBatch(db);
+    players.forEach(p => {
+      batch.update(doc(db, 'players', p.id), flattenModeStats(map[p.id]));
+    });
+    await batch.commit();
+  } else {
+    const updatedPlayers = players.map(p => ({ ...p, ...flattenModeStats(map[p.id]) }));
+    localStorage.setItem(LOCAL_STORAGE_PLAYERS_KEY, JSON.stringify(updatedPlayers));
+    notifyLocal('players', sortPlayersStandings(updatedPlayers));
   }
 };
 
@@ -477,17 +667,22 @@ export const recalculateAllStats = async (matches, players, seasonNumber = null)
     });
   });
 
+  // Keep the per-mode fields in sync too (so edits/deletes stay correct
+  // in both the فردي and مالتي tables).
+  const modeMap = computeModeStats(targetMatches, players);
+
   if (db) {
     const batch = writeBatch(db);
     players.forEach(p => {
       const ref = doc(db, 'players', p.id);
-      batch.update(ref, statsMap[p.id] || {});
+      batch.update(ref, { ...(statsMap[p.id] || {}), ...flattenModeStats(modeMap[p.id]) });
     });
     await batch.commit();
   } else {
     const updatedPlayers = players.map(p => ({
       ...p,
-      ...(statsMap[p.id] || {})
+      ...(statsMap[p.id] || {}),
+      ...flattenModeStats(modeMap[p.id])
     }));
     localStorage.setItem(LOCAL_STORAGE_PLAYERS_KEY, JSON.stringify(updatedPlayers));
     notifyLocal('players', sortPlayersStandings(updatedPlayers));
@@ -585,7 +780,27 @@ export const archiveSeasonAndReset = async (players, currentSeasonNumber, champi
     ga: 0,
     points: 0,
     current_streak: 0,
-    best_streak: 0
+    best_streak: 0,
+    played_1v1: 0,
+    won_1v1: 0,
+    lost_1v1: 0,
+    drawn_1v1: 0,
+    tens_1v1: 0,
+    gf_1v1: 0,
+    ga_1v1: 0,
+    points_1v1: 0,
+    current_streak_1v1: 0,
+    best_streak_1v1: 0,
+    played_2v2: 0,
+    won_2v2: 0,
+    lost_2v2: 0,
+    drawn_2v2: 0,
+    tens_2v2: 0,
+    gf_2v2: 0,
+    ga_2v2: 0,
+    points_2v2: 0,
+    current_streak_2v2: 0,
+    best_streak_2v2: 0
   };
 
   if (db) {
@@ -625,6 +840,26 @@ export const addPlayer = async ({ name, teams = [], avatar = '⚽', color = '#10
     points: 0,
     current_streak: 0,
     best_streak: 0,
+    played_1v1: 0,
+    won_1v1: 0,
+    lost_1v1: 0,
+    drawn_1v1: 0,
+    tens_1v1: 0,
+    gf_1v1: 0,
+    ga_1v1: 0,
+    points_1v1: 0,
+    current_streak_1v1: 0,
+    best_streak_1v1: 0,
+    played_2v2: 0,
+    won_2v2: 0,
+    lost_2v2: 0,
+    drawn_2v2: 0,
+    tens_2v2: 0,
+    gf_2v2: 0,
+    ga_2v2: 0,
+    points_2v2: 0,
+    current_streak_2v2: 0,
+    best_streak_2v2: 0,
     fcm_tokens: []
   };
 
@@ -675,7 +910,27 @@ export const resetLeagueMatchesAndStats = async (players = []) => {
     ga: 0,
     points: 0,
     current_streak: 0,
-    best_streak: 0
+    best_streak: 0,
+    played_1v1: 0,
+    won_1v1: 0,
+    lost_1v1: 0,
+    drawn_1v1: 0,
+    tens_1v1: 0,
+    gf_1v1: 0,
+    ga_1v1: 0,
+    points_1v1: 0,
+    current_streak_1v1: 0,
+    best_streak_1v1: 0,
+    played_2v2: 0,
+    won_2v2: 0,
+    lost_2v2: 0,
+    drawn_2v2: 0,
+    tens_2v2: 0,
+    gf_2v2: 0,
+    ga_2v2: 0,
+    points_2v2: 0,
+    current_streak_2v2: 0,
+    best_streak_2v2: 0
   };
 
   if (db) {

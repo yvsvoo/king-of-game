@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { Trophy, Clock, Camera } from 'lucide-react';
 import { Header } from './components/Header';
@@ -15,7 +15,8 @@ import {
   subscribeToPlayers, 
   subscribeToMatches, 
   subscribeToSettings, 
-  recordMatch 
+  recordMatch,
+  recalculateModeStats
 } from './services/firebase';
 import { broadcastMatchPush } from './services/notifications';
 
@@ -26,6 +27,9 @@ export function App() {
 
   // Segmented Tab: 'standings' | 'matches'
   const [activeMainTab, setActiveMainTab] = useState('standings');
+
+  // Standings mode tab: '1vs1' (فردي) | '2vs2' (مالتي)
+  const [standingsMode, setStandingsMode] = useState('1vs1');
 
   // Current logged in user (stored in localStorage)
   const [currentPlayerId, setCurrentPlayerId] = useState(() => {
@@ -82,6 +86,22 @@ export function App() {
       if (typeof unsubSettings === 'function') unsubSettings();
     };
   }, []);
+
+  // One-time backfill: split the old combined stats into _1v1 / _2v2 fields
+  // from the match history (matches already store match_type).
+  // recalculateModeStats only writes the per-mode fields — the combined
+  // points/tens are never touched, so the current table cannot change.
+  // Runs once per session, only when a player is still missing the fields.
+  const modeMigrationDone = useRef(false);
+  useEffect(() => {
+    if (modeMigrationDone.current) return;
+    if (players.length === 0 || matches.length === 0) return;
+    if (!players.some(p => p.points_1v1 === undefined)) return;
+    modeMigrationDone.current = true;
+    recalculateModeStats(matches, players).catch(err =>
+      console.warn('Mode stats backfill failed:', err)
+    );
+  }, [players, matches]);
 
   // Check if first launch / user selection needed
   useEffect(() => {
@@ -184,11 +204,37 @@ export function App() {
 
         {/* Tab 1: Live League Standings Table */}
         {activeMainTab === 'standings' && (
-          <StandingsTable
-            players={players}
-            currentPlayerId={currentPlayerId}
-            onSelectPlayer={(p) => setSelectedProfilePlayer(p)}
-          />
+          <>
+            {/* Standings Mode Tabs: ⚽ فردي vs 👥 مالتي */}
+            <div className="flex items-center p-1 rounded-2xl bg-slate-900/90 border border-slate-800 mb-4 max-w-xs sm:max-w-sm mx-auto shadow-xl">
+              <button
+                onClick={() => setStandingsMode('1vs1')}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer ${
+                  standingsMode === '1vs1'
+                    ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <span>⚽ فردي</span>
+              </button>
+              <button
+                onClick={() => setStandingsMode('2vs2')}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer ${
+                  standingsMode === '2vs2'
+                    ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <span>👥 مالتي</span>
+              </button>
+            </div>
+            <StandingsTable
+              players={players}
+              currentPlayerId={currentPlayerId}
+              mode={standingsMode}
+              onSelectPlayer={(p) => setSelectedProfilePlayer(p)}
+            />
+          </>
         )}
 
         {/* Tab 2: Recent Matches Feed */}

@@ -1,10 +1,10 @@
 import React from 'react';
 import { Crown, Flame, Zap, Snowflake, ChevronLeft, Award } from 'lucide-react';
-import { sortPlayersStandings } from '../services/firebase';
+import { sortPlayersStandings, getPlayerModeStats } from '../services/firebase';
 
-export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }) => {
-  // Sort strictly: Points DESC -> Tens DESC -> GD DESC -> GF DESC
-  const sortedPlayers = sortPlayersStandings(players);
+export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, mode = '1vs1' }) => {
+  // Sort strictly: Points DESC -> Tens DESC -> GD DESC -> GF DESC (for this mode)
+  const sortedPlayers = sortPlayersStandings(players, mode);
 
   const renderStreakBadge = (streak) => {
     if (!streak || streak === 0) return null;
@@ -59,7 +59,7 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }
           </div>
           <div>
             <h3 className="font-black text-sm sm:text-base text-white tracking-tight">
-              جدول ترتيب الدوري
+              جدول ترتيب الدوري {mode === '2vs2' ? '— مالتي 👥' : '— فردي ⚽'}
             </h3>
             <span className="text-[10px] text-slate-400 block -mt-0.5">
               الفوز: نقطة • التعشير (10+ أهداف): نقطتان 🔟
@@ -92,8 +92,11 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }
               const rank = index + 1;
               const isKing = rank === 1;
               const isCurrentMe = player.id === currentPlayerId;
-              const gd = (player.gf || 0) - (player.ga || 0);
-              const streak = player.current_streak || 0;
+              // Per-mode stats (فردي / مالتي) — falls back to combined stats
+              // when the per-mode fields don't exist yet.
+              const s = getPlayerModeStats(player, mode);
+              const gd = (s.gf || 0) - (s.ga || 0);
+              const streak = s.current_streak || 0;
               const isHighStreak = streak >= 5;
 
               return (
@@ -171,24 +174,24 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }
 
                   {/* Played (لعب) */}
                   <td className="py-3 px-2 text-center text-xs font-semibold text-slate-300">
-                    {player.played || 0}
+                    {s.played || 0}
                   </td>
 
                   {/* Won (ف) */}
                   <td className="py-3 px-2 text-center text-xs font-bold text-emerald-400">
-                    {player.won || 0}
+                    {s.won || 0}
                   </td>
 
                   {/* Lost (خ) */}
                   <td className="py-3 px-2 text-center text-xs font-medium text-rose-400">
-                    {player.lost || 0}
+                    {s.lost || 0}
                   </td>
 
                   {/* Tens / التعشير count (🔟) */}
                   <td className="py-3 px-2 text-center">
-                    {(player.tens || 0) > 0 ? (
+                    {(s.tens || 0) > 0 ? (
                       <span className="inline-block px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-black text-xs border border-amber-500/30">
-                        {player.tens}
+                        {s.tens}
                       </span>
                     ) : (
                       <span className="text-slate-600 text-xs">-</span>
@@ -205,7 +208,7 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }
                   {/* Points (نقط) */}
                   <td className="py-3 px-3 text-center">
                     <span className="inline-block px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 font-black text-xs sm:text-sm border border-amber-500/30 shadow-inner">
-                      {player.points || 0}
+                      {s.points || 0}
                     </span>
                   </td>
 

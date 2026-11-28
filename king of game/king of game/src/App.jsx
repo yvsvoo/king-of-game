@@ -212,7 +212,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 font-cairo flex flex-col selection:bg-amber-500 selection:text-slate-950">
+    <div className="min-h-screen bg-[#070b14] text-slate-100 font-cairo flex flex-col selection:bg-amber-500 selection:text-slate-950">
       
       {/* Header */}
       <Header
@@ -225,7 +225,7 @@ export function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-5">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 space-y-4 sm:space-y-5">
         
         {/* Top Hero Camera Scan Button (Prominent & Easy to Reach) */}
         <HeroCameraAction
@@ -233,66 +233,42 @@ export function App() {
           onScanComplete={(data) => setScannedData(data)}
         />
 
-        {/* Segmented Navigation Tabs: 🏆 الجدول vs ⚽ آخر الماتشات */}
-        <div className="flex items-center p-1 rounded-2xl bg-slate-900/90 border border-slate-800 mb-5 max-w-xs sm:max-w-sm mx-auto shadow-xl">
+        {/* Segmented Navigation Tabs: الجدول vs آخر الماتشات */}
+        <div className="flex items-center p-1 rounded-2xl bg-white/[0.04] border border-white/10 max-w-xs sm:max-w-sm mx-auto">
           <button
             onClick={() => setActiveMainTab('standings')}
             className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer ${
               activeMainTab === 'standings'
-                ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20'
+                ? 'bg-amber-400 text-slate-950'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Trophy className="w-4 h-4" />
-            <span>🏆 الجدول</span>
+            <span>الجدول</span>
           </button>
           
           <button
             onClick={() => setActiveMainTab('matches')}
             className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer ${
               activeMainTab === 'matches'
-                ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20'
+                ? 'bg-amber-400 text-slate-950'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Clock className="w-4 h-4" />
-            <span>⚽ آخر الماتشات</span>
+            <span>آخر الماتشات</span>
           </button>
         </div>
 
         {/* Tab 1: Live League Standings Table */}
         {activeMainTab === 'standings' && (
-          <>
-            {/* Standings Mode Tabs: ⚽ فردي vs 👥 مالتي */}
-            <div className="flex items-center p-1 rounded-2xl bg-slate-900/90 border border-slate-800 mb-4 max-w-xs sm:max-w-sm mx-auto shadow-xl">
-              <button
-                onClick={() => setStandingsMode('1vs1')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer ${
-                  standingsMode === '1vs1'
-                    ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <span>⚽ فردي</span>
-              </button>
-              <button
-                onClick={() => setStandingsMode('2vs2')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer ${
-                  standingsMode === '2vs2'
-                    ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <span>👥 مالتي</span>
-              </button>
-            </div>
-            <StandingsTable
-              players={players}
-              currentPlayerId={currentPlayerId}
-              mode={standingsMode}
-              onSelectPlayer={(p) => setSelectedProfilePlayer(p)}
-            />
-          </>
+          <StandingsTable
+            players={players}
+            currentPlayerId={currentPlayerId}
+            mode={standingsMode}
+            onModeChange={setStandingsMode}
+            onSelectPlayer={(p) => setSelectedProfilePlayer(p)}
+          />
         )}
 
         {/* Tab 2: Recent Matches Feed */}
@@ -308,15 +284,8 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900/80 bg-[#0B0F19] py-6 text-center text-xs text-slate-500">
-        <p className="flex items-center justify-center gap-1.5 font-bold mb-1">
-          <span>👑</span>
-          <span className="text-slate-300">كينج اوف جيم (King of Game)</span>
-          <span>• دوري أصدقاء البلايستيشن</span>
-        </p>
-        <p className="text-[11px] text-slate-600">
-          معالجة الصور بـ Gemini Flash مجاناً 100% • خوادم مجانية 0$
-        </p>
+      <footer className="border-t border-white/5 py-6 text-center text-xs text-slate-500">
+        <p className="font-bold text-slate-400">كينج اوف جيم • دوري أصدقاء البلايستيشن</p>
       </footer>
 
       {/* MODALS */}
@@ -363,7 +332,7 @@ export function App() {
           players={players}
           onSelectUser={handleSelectUser}
           onClose={() => setShowOnboarding(false)}
-          canDismiss={!!currentPlayerId}
+          canDismiss={true}
         />
       )}
 

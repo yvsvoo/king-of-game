@@ -25,27 +25,25 @@ export const Header = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
-      <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 bg-[#070b14]/85 backdrop-blur-md border-b border-white/5 px-4 py-2.5">
+      <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
         
         {/* App Title & Crown Branding */}
         <div className="flex items-center gap-2.5">
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 via-amber-500 to-yellow-300 p-0.5 shadow-lg shadow-amber-500/20">
-            <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-              <Crown className="w-5 h-5 text-amber-400 animate-crown-glow" />
-            </div>
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-400/10 border border-amber-400/20">
+            <Crown className="w-4.5 h-4.5 text-amber-400" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-black text-white tracking-tight">
                 كينج اوف جيم
               </h1>
-              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/20">
                 م {settings?.current_season || 1}
               </span>
             </div>
             <p className="text-[11px] text-slate-400 font-medium">
-              دوري أصدقاء البلايستيشن والإي فوتبول
+              دوري أصدقاء البلايستيشن
             </p>
           </div>
         </div>
@@ -57,7 +55,7 @@ export const Header = ({
           {installPrompt && (
             <button
               onClick={onInstallApp}
-              className="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 active:scale-95 transition"
+              className="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 hover:bg-emerald-400/20 active:scale-95 transition"
               title="تثبيت التطبيق على الشاشة الرئيسية"
             >
               <Smartphone className="w-3.5 h-3.5" />
@@ -70,8 +68,8 @@ export const Header = ({
             onClick={handleEnableNotifications}
             className={`p-2 rounded-lg border transition ${
               notifGranted 
-                ? 'bg-slate-900 border-slate-700 text-amber-400' 
-                : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                ? 'bg-white/[0.04] border-white/10 text-amber-400' 
+                : 'bg-white/[0.04] border-white/10 text-slate-400 hover:text-slate-200'
             }`}
             title={notifGranted ? 'الإشعارات مفعلة' : 'تفعيل إشعارات الماتشات'}
           >
@@ -82,7 +80,7 @@ export const Header = ({
           {currentPlayer ? (
             <button
               onClick={onSwitchPlayer}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 active:scale-95 transition"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 hover:border-white/20 active:scale-95 transition"
               title="تبديل اللاعب النشط"
             >
               <span className="text-sm">{currentPlayer.avatar || '⚽'}</span>
@@ -94,7 +92,7 @@ export const Header = ({
           ) : (
             <button
               onClick={onSwitchPlayer}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400/10 text-amber-300 border border-amber-400/20 text-xs font-bold"
             >
               <UserCheck className="w-3.5 h-3.5" />
               <span>إنت مين؟</span>
@@ -104,7 +102,7 @@ export const Header = ({
           {/* Admin / Settings Gear */}
           <button
             onClick={onOpenAdmin}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-amber-400 hover:border-amber-500/30 active:scale-95 transition"
+            className="p-2 rounded-lg bg-white/[0.04] border border-white/10 text-slate-400 hover:text-amber-300 hover:border-amber-400/20 active:scale-95 transition"
             title="إعدادات الدوري والأدمن"
           >
             <Settings className="w-4 h-4" />

@@ -36,16 +36,16 @@ export const PlayerPinModal = ({ playerName, mode = 'verify', onSubmit, onClose 
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md font-cairo">
-      <div className="relative w-full max-w-xs rounded-3xl bg-slate-900 border-2 border-amber-500/40 shadow-2xl p-5">
+      <div className="relative w-full max-w-xs rounded-[28px] bg-slate-900/95 border border-white/10 shadow-2xl p-6">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-3 left-3 p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer"
+          className="absolute top-3 left-3 p-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white transition cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
         <div className="text-center">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-amber-400/10 text-amber-300 border border-amber-400/20 flex items-center justify-center mx-auto mb-3">
             {isCreate ? <Key className="w-6 h-6" /> : <ShieldCheck className="w-6 h-6" />}
           </div>
           <h3 className="text-base font-black text-white mb-1">
@@ -82,7 +82,7 @@ export const PlayerPinModal = ({ playerName, mode = 'verify', onSubmit, onClose 
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm active:scale-95 transition disabled:opacity-50 cursor-pointer"
+              className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm active:scale-95 transition disabled:opacity-50 cursor-pointer"
             >
               {busy ? 'جاري...' : isCreate ? 'حفظ الرمز' : 'تأكيد'}
             </button>

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Camera, Sparkles, Image as ImageIcon } from 'lucide-react';
+import { Camera, Sparkles } from 'lucide-react';
 import { compressImage, analyzeMatchPhotoWithGemini } from '../services/gemini';
 
 export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
@@ -89,7 +89,10 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
         home_score: 0,
         away_team: '',
         away_score: 0,
-        apiError: ''
+        // Non-empty on purpose: '' would leave the modal locked AND skip
+        // the player-PIN gate in App.jsx (both check Boolean(apiError)).
+        // 'cancelled' marks this as a manual entry: fields editable + PIN required.
+        apiError: 'cancelled-manual-entry'
       }
     });
   };
@@ -107,11 +110,7 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800 p-4 sm:p-6 shadow-2xl mb-6">
-      
-      {/* Background Ambient Glow */}
-      <div className="absolute -top-12 -right-12 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="rounded-3xl bg-white/[0.04] border border-white/10 shadow-lg p-4 sm:p-5">
 
       {/* Hidden File Inputs */}
       <input 
@@ -132,24 +131,23 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
 
       {isScanning ? (
         /* Fast Scanning Animation with timer */
-        <div className="flex flex-col items-center justify-center py-6 text-center">
+        <div className="flex flex-col items-center justify-center py-4 text-center">
           {scanPreview && (
             <img
               src={scanPreview}
               alt="صورة الماتش"
-              className="w-full max-w-xs rounded-2xl border border-slate-700 mb-4 object-cover"
+              className="w-full max-w-xs rounded-2xl border border-white/10 mb-4 object-cover"
             />
           )}
-          <div className="relative w-20 h-20 mb-4 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full border-2 border-amber-400/40 animate-ping" />
-            <div className="absolute inset-1 rounded-full border-2 border-emerald-400/60 animate-spin" />
-            <div className="w-14 h-14 rounded-full bg-slate-950 flex items-center justify-center shadow-inner">
-              <Sparkles className="w-7 h-7 text-amber-400 animate-bounce" />
+          <div className="relative w-16 h-16 mb-4 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full border-2 border-amber-400/40 animate-spin" />
+            <div className="w-12 h-12 rounded-full bg-slate-950 flex items-center justify-center">
+              <Sparkles className="w-6 h-6 text-amber-400" />
             </div>
           </div>
-          <h3 className="text-lg font-black text-amber-300 mb-1 flex items-center gap-2">
+          <h3 className="text-base font-black text-amber-300 mb-1 flex items-center gap-2">
             <span>جاري قراءة شاشة الماتش بالذكاء الاصطناعي...</span>
-            <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-mono">
+            <span className="text-xs bg-amber-400/10 text-amber-300 px-2 py-0.5 rounded-full font-mono">
               {elapsedSeconds}s
             </span>
           </h3>
@@ -158,7 +156,7 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
           </p>
           <button
             onClick={handleCancelScan}
-            className="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold active:scale-95 transition cursor-pointer"
+            className="mt-4 px-4 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 text-xs font-bold active:scale-95 transition cursor-pointer"
           >
             إلغاء وإدخال النتيجة يدوياً
           </button>
@@ -167,41 +165,34 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
         /* Normal Hero Action */
         <div className="flex flex-col items-center text-center">
           
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-300 text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>مسح فوري بـ Gemini AI لشاشة التلفزيون</span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-black text-white mb-2">
+          <h2 className="text-[22px] leading-snug font-black text-white mb-1.5">
             خلّصتوا الماتش؟ صوّر الشاشة وسجل النتيجة!
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-md mb-5 leading-relaxed">
+          <p className="text-xs text-slate-400 max-w-md mb-4 leading-relaxed">
             وجّه الكاميرا على شاشة التلفزيون والذكاء الاصطناعي هيتعرف على الفرق والسكور وقاعدة التعشير فوراً!
           </p>
 
           {/* Primary Action Button */}
-          <div className="w-full max-w-sm flex flex-col gap-2.5">
+          <div className="w-full max-w-sm flex flex-col gap-2">
             <button
               onClick={() => cameraInputRef.current?.click()}
-              className="group relative w-full flex items-center justify-center gap-3 py-4 px-6 rounded-2xl font-black text-slate-950 text-base sm:text-lg bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl font-black text-slate-950 text-base bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/10 active:scale-[0.98] transition-all cursor-pointer"
             >
-              <div className="p-1.5 bg-slate-950/15 rounded-xl group-hover:scale-110 transition">
-                <Camera className="w-6 h-6 text-slate-950" />
-              </div>
-              <span>📸 صوّر نتيجة الماتش</span>
-              <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-              </span>
+              <Camera className="w-5 h-5 text-slate-950" />
+              <span>صوّر نتيجة الماتش</span>
             </button>
 
-            {/* Secondary Action: Gallery Upload */}
+            {/* Quiet Gallery Link */}
             <button
               onClick={() => galleryInputRef.current?.click()}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-bold text-xs active:scale-95 transition cursor-pointer"
+              className="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-4 py-1 cursor-pointer"
             >
-              <ImageIcon className="w-4 h-4 text-slate-400" />
-              <span>أو اختر صورة من المعرض (Gallery)</span>
+              أو اختر صورة من المعرض
             </button>
           </div>
 

@@ -235,12 +235,12 @@ export const AdminModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto font-cairo">
-      <div className="relative w-full max-w-xl rounded-3xl bg-slate-900 border-2 border-amber-500/40 shadow-2xl p-5 my-8">
+      <div className="relative w-full max-w-xl rounded-[28px] bg-slate-900/95 border border-white/10 shadow-2xl p-5 sm:p-6 my-8">
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-xl bg-amber-500/20 text-amber-400">
+            <div className="p-1.5 rounded-xl bg-amber-400/10 text-amber-300 border border-amber-400/20">
               <Shield className="w-5 h-5" />
             </div>
             <div>
@@ -254,7 +254,7 @@ export const AdminModal = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white transition"
+            className="p-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -466,7 +466,7 @@ export const AdminModal = ({
             {activeTab === 'matches' && (
               <div className="space-y-3">
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300">
-                  ⚡ <strong>محرك إعادة الحساب التلقائي (Chronological Replay):</strong> تعديل أو حذف أي ماتش يعيد محاكاة كل ماتشات الموسم بالترتيب الزمني لضمان دقة 100% في النقاط والسلاسل وفارق الأهداف.
+                  <strong>محرك إعادة الحساب التلقائي (Chronological Replay):</strong> تعديل أو حذف أي ماتش يعيد محاكاة كل ماتشات الموسم بالترتيب الزمني لضمان دقة 100% في النقاط والسلاسل وفارق الأهداف.
                 </div>
 
                 <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -603,7 +603,7 @@ export const AdminModal = ({
                       className="w-full sm:w-auto px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-yellow-300 border border-yellow-500/40 text-xs font-bold flex items-center justify-center gap-1"
                     >
                       <Award className="w-3.5 h-3.5 text-yellow-400" />
-                      <span>تتويج بطل الموسم وأرشفته وبدء موسم جديد 🏆</span>
+                      <span>تتويج بطل الموسم وأرشفته وبدء موسم جديد</span>
                     </button>
                   </div>
                 </div>
@@ -719,7 +719,7 @@ export const AdminModal = ({
                     onClick={handleResetLeague}
                     className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition"
                   >
-                    تصفير الدوري الآن (0-0) 🔄
+                    تصفير الدوري الآن (0-0)
                   </button>
                 </div>
 

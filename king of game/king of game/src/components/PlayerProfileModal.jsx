@@ -78,10 +78,10 @@ export const PlayerProfileModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto font-cairo">
-      <div className="relative w-full max-w-lg rounded-3xl bg-slate-900 border-2 border-amber-500/40 shadow-2xl p-5 my-8">
+      <div className="relative w-full max-w-md rounded-[28px] bg-slate-900/95 border border-white/10 shadow-2xl p-6 my-8">
         
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-4">
           <div className="flex items-center gap-3">
             <div 
               className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg"
@@ -95,19 +95,19 @@ export const PlayerProfileModal = ({
                   {player.name}
                 </h3>
                 {player.current_streak >= 5 && (
-                  <span className="flex items-center gap-0.5 text-xs font-black text-yellow-300 bg-yellow-500/15 px-2 py-0.5 rounded-full border border-yellow-500/30 animate-pulse">
-                    <Zap className="w-3 h-3 fill-yellow-300" />
+                  <span className="flex items-center gap-0.5 text-xs font-black text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/20">
+                    <Zap className="w-3 h-3 fill-amber-300" />
                     <span>{player.current_streak} فوز متتالي</span>
                   </span>
                 )}
                 {player.current_streak >= 3 && player.current_streak < 5 && (
-                  <span className="flex items-center gap-0.5 text-xs font-bold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded-full border border-orange-500/30">
+                  <span className="flex items-center gap-0.5 text-xs font-bold text-orange-300 bg-orange-400/10 px-2 py-0.5 rounded-full border border-orange-400/20">
                     <Flame className="w-3 h-3" />
                     <span>{player.current_streak} فوز متتالي</span>
                   </span>
                 )}
                 {player.current_streak <= -3 && (
-                  <span className="flex items-center gap-0.5 text-xs font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/30">
+                  <span className="flex items-center gap-0.5 text-xs font-bold text-sky-300 bg-sky-400/10 px-2 py-0.5 rounded-full border border-sky-400/20">
                     <Snowflake className="w-3 h-3" />
                     <span>{Math.abs(player.current_streak)} خسائر متتالية</span>
                   </span>
@@ -121,7 +121,7 @@ export const PlayerProfileModal = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white transition"
+            className="p-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -129,44 +129,44 @@ export const PlayerProfileModal = ({
 
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-4 gap-2 mb-4 text-center">
-          <div className="p-2.5 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div className="p-2.5 rounded-2xl bg-white/[0.03] border border-white/10">
             <span className="text-[10px] text-slate-400 block mb-0.5">النقاط</span>
-            <span className="text-lg font-black text-amber-400">{player.points || 0}</span>
+            <span className="text-lg font-black text-amber-300">{player.points || 0}</span>
           </div>
-          <div className="p-2.5 rounded-2xl bg-slate-950/70 border border-slate-800">
-            <span className="text-[10px] text-amber-300 font-bold block mb-0.5">التعشير 🔟</span>
+          <div className="p-2.5 rounded-2xl bg-white/[0.03] border border-white/10">
+            <span className="text-[10px] text-amber-300 font-bold block mb-0.5">التعشير</span>
             <span className="text-lg font-black text-amber-300">{player.tens || 0}</span>
           </div>
-          <div className="p-2.5 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div className="p-2.5 rounded-2xl bg-white/[0.03] border border-white/10">
             <span className="text-[10px] text-slate-400 block mb-0.5">نسبة الفوز</span>
             <span className="text-lg font-black text-emerald-400">{winRate}%</span>
           </div>
-          <div className="p-2.5 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div className="p-2.5 rounded-2xl bg-white/[0.03] border border-white/10">
             <span className="text-[10px] text-slate-400 block mb-0.5">أفضل سلسلة</span>
-            <span className="text-sm font-black text-yellow-300 mt-1 block">
-              🔥 {player.best_streak || 0}
+            <span className="text-lg font-black text-amber-300 mt-0.5 block">
+              {player.best_streak || 0}
             </span>
           </div>
         </div>
 
         {/* Biggest Win Card */}
         {biggestWin && (
-          <div className="mb-4 p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-slate-900 to-amber-500/5 border border-amber-500/25 flex items-center justify-between">
+          <div className="mb-4 p-3 rounded-2xl bg-amber-400/[0.06] border border-amber-400/20 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Award className="w-5 h-5 text-amber-400 shrink-0" />
+              <Award className="w-5 h-5 text-amber-300 shrink-0" />
               <div>
                 <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                   <span>أكبر فوز له في الدوري</span>
                   {biggestWin.isTens && (
-                    <span className="text-[9px] bg-amber-400 text-slate-950 px-1.5 py-0.2 rounded font-black">
-                      تعشير 🔟
+                    <span className="text-[9px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-black">
+                      تعشير
                     </span>
                   )}
                 </span>
                 <span className="text-[11px] text-slate-400">على {biggestWin.opponent} ({biggestWin.myTeam})</span>
               </div>
             </div>
-            <span className="text-base font-black font-changa text-amber-400 bg-amber-500/20 px-2.5 py-0.5 rounded-xl border border-amber-500/30">
+            <span className="text-base font-black font-changa text-amber-300 bg-amber-400/10 px-2.5 py-0.5 rounded-xl border border-amber-400/20">
               {biggestWin.score}
             </span>
           </div>
@@ -174,7 +174,7 @@ export const PlayerProfileModal = ({
 
         {/* Head-to-Head (H2H) against current user */}
         {currentUser && !isCurrentUser ? (
-          <div className="mt-4 pt-3 border-t border-slate-800">
+          <div className="mt-4 pt-3 border-t border-white/5">
             <div className="flex items-center gap-1.5 mb-2.5">
               <Swords className="w-4 h-4 text-emerald-400" />
               <h4 className="text-xs sm:text-sm font-black text-slate-200">
@@ -185,15 +185,15 @@ export const PlayerProfileModal = ({
             {h2hMatches.length > 0 ? (
               <div>
                 {/* H2H Scoreboard Bar */}
-                <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 mb-3">
+                <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/10 mb-3">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-2">
                     <span className="text-blue-400">{currentUser.name} (إنت)</span>
                     <span>{h2hMatches.length} ماتشات</span>
-                    <span className="text-amber-400">{player.name}</span>
+                    <span className="text-amber-300">{player.name}</span>
                   </div>
                   
                   {/* Wins comparison */}
-                  <div className="flex items-center justify-around py-1.5 bg-slate-900 rounded-xl text-sm font-black">
+                  <div className="flex items-center justify-around py-1.5 bg-white/[0.03] rounded-xl text-sm font-black">
                     <div className="text-center">
                       <span className="block text-emerald-400 text-base">{myWins}</span>
                       <span className="text-[10px] text-slate-400 font-normal">فوزك</span>
@@ -225,17 +225,17 @@ export const PlayerProfileModal = ({
                     return (
                       <div 
                         key={m.id}
-                        className="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs"
+                        className="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] border border-white/10 text-xs"
                       >
                         <div className="flex items-center gap-1.5">
                           <span className={`font-bold px-1.5 py-0.5 rounded text-[10px] ${
-                            won ? 'bg-emerald-500/20 text-emerald-400' : lost ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-400'
+                            won ? 'bg-emerald-400/10 text-emerald-400' : lost ? 'bg-rose-400/10 text-rose-400' : 'bg-white/[0.04] text-slate-400'
                           }`}>
                             {won ? 'فوزك' : lost ? 'خسارتك' : 'تعادل'}
                           </span>
                           {(m.is_tens || Math.max(m.home_score, m.away_score) >= 10) && (
-                            <span className="text-[9px] bg-amber-400 text-slate-950 font-black px-1 rounded">
-                              🔟
+                            <span className="text-[9px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded">
+                              تعشير
                             </span>
                           )}
                         </div>
@@ -251,8 +251,8 @@ export const PlayerProfileModal = ({
                 </div>
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-slate-950 text-center text-xs text-slate-400">
-                ملعبتوش ضد بعض لسه في الموسم ده! العبوا ماتش وصوروا النتيجة! 🎮
+              <div className="p-4 rounded-xl bg-white/[0.03] text-center text-xs text-slate-400">
+                ملعبتوش ضد بعض لسه في الموسم ده! العبوا ماتش وصوروا النتيجة!
               </div>
             )}
           </div>
@@ -262,7 +262,7 @@ export const PlayerProfileModal = ({
         <div className="mt-5">
           <button
             onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm hover:bg-slate-700 transition"
+            className="w-full py-2.5 rounded-xl bg-white/[0.04] text-slate-200 font-bold text-xs sm:text-sm hover:bg-white/[0.08] transition"
           >
             إغلاق
           </button>

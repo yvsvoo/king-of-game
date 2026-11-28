@@ -156,17 +156,17 @@ export const MatchScanModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-lg rounded-3xl bg-slate-900 border-2 border-amber-500/40 shadow-2xl p-4 sm:p-5 my-6 font-cairo">
+      <div className="relative w-full max-w-md rounded-[28px] bg-slate-900/95 border border-white/10 shadow-2xl p-6 my-6 font-cairo">
         
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+        <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-3">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-xl bg-amber-500/20 text-amber-400">
+            <div className="p-1.5 rounded-xl bg-amber-400/10 text-amber-300 border border-amber-400/20">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-white">
-                نتيجة الماتش بالذكاء الاصطناعي 🎯
+                نتيجة الماتش بالذكاء الاصطناعي
               </h3>
               <p className="text-[11px] text-slate-400">
                 تم التحقق من النتيجة واللاعبين تلقائياً لمنع التلاعب
@@ -175,25 +175,25 @@ export const MatchScanModal = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer"
+            className="p-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* 1vs1 vs 2vs2 Mode Switcher */}
-        <div className="flex items-center p-1 rounded-2xl bg-slate-950 border border-slate-800 mb-3 shadow-inner">
+        <div className="flex items-center p-1 rounded-2xl bg-white/[0.04] border border-white/10 mb-3">
           <button
             type="button"
             onClick={() => setMatchMode('1vs1')}
             className={`flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${
               matchMode === '1vs1' 
-                ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20' 
+                ? 'bg-amber-400 text-slate-950' 
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <User className="w-4 h-4" />
-            <span>⚽ 1 ضد 1 (فردي)</span>
+            <span>1 ضد 1 (فردي)</span>
           </button>
           
           <button
@@ -201,24 +201,24 @@ export const MatchScanModal = ({
             onClick={() => setMatchMode('2vs2')}
             className={`flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${
               matchMode === '2vs2' 
-                ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20' 
+                ? 'bg-amber-400 text-slate-950' 
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>👥 2 ضد 2 (مالتي)</span>
+            <span>2 ضد 2 (مالتي)</span>
           </button>
         </div>
 
         {/* Thumbnail Preview */}
         {previewUrl && (
-          <div className="relative rounded-2xl overflow-hidden mb-3 border border-slate-800 max-h-28 flex items-center justify-center bg-black">
+          <div className="relative rounded-2xl overflow-hidden mb-3 border border-white/10 max-h-28 flex items-center justify-center bg-black">
             <img 
               src={previewUrl} 
               alt="لقطة شاشة الماتش" 
               className="w-full h-full object-cover opacity-85" 
             />
-            <div className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 text-[10px] font-bold text-amber-400 border border-amber-500/40 flex items-center gap-1">
+            <div className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 text-[10px] font-bold text-amber-300 border border-amber-400/20 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
               <span>مفحوص وموثق ذكياً</span>
             </div>
@@ -227,16 +227,16 @@ export const MatchScanModal = ({
 
         {/* Edge Case: API Error Fallback Notice */}
         {detection?.apiError && (
-          <div className="mb-3 p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs text-center font-bold">
-            ⚡ السيرفر كان مشغولاً أو مفتاح الذكاء الاصطناعي يحتاج تجديد — تم فتح الحقول لتحديد الأطراف والسكور من الصورة مباشرة واعتمادها فوراً!
+          <div className="mb-3 p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-300 text-xs text-center font-bold">
+            السيرفر كان مشغولاً أو مفتاح الذكاء الاصطناعي يحتاج تجديد — تم فتح الحقول لتحديد الأطراف والسكور من الصورة مباشرة واعتمادها فوراً!
           </div>
         )}
 
         {/* 10+ Goals "التعشير" Badge */}
         {isTens && (
-          <div className="mb-3 p-3 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 border border-amber-500/50 shadow-lg text-center animate-pulse">
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black mb-1.5 shadow">
-              <span>🔟 تعشير رسمي (+2 نقط للفائز)!</span>
+          <div className="mb-3 p-3 rounded-2xl bg-amber-400/[0.08] border border-amber-400/25 text-center">
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black mb-1.5">
+              <span>تعشير رسمي (+2 نقط للفائز)!</span>
             </div>
             <p className="text-xs sm:text-sm font-black text-amber-300 italic leading-relaxed">
               "{previewTrolling}"
@@ -246,16 +246,16 @@ export const MatchScanModal = ({
 
         {/* Streak Broken Alert Banner */}
         {potentialStreakBroken && (
-          <div className="mb-3 flex items-center gap-2 p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs font-black">
-            <Flame className="w-4 h-4 text-rose-400 shrink-0 fill-rose-400 animate-pulse" />
+          <div className="mb-3 flex items-center gap-2 p-2.5 rounded-xl bg-rose-400/10 border border-rose-400/20 text-rose-200 text-xs font-black">
+            <Flame className="w-4 h-4 text-rose-300 shrink-0 fill-rose-300" />
             <span>
-              😱 كاسر الاستريك! هيتم كسر سلسلة انتصارات ({brokenStreakCount} ماتشات) لـ {brokenPlayerName}! 🔥❄️
+              كاسر الاستريك! هيتم كسر سلسلة انتصارات ({brokenStreakCount} ماتشات) لـ {brokenPlayerName}!
             </span>
           </div>
         )}
 
         {/* Official 1-Tap Result Display Banner */}
-        <div className="my-2 p-3.5 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border border-amber-500/30 text-center shadow-inner">
+        <div className="my-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 text-center">
           <div className="flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-lg font-black">
             
             {/* Left Team (Home) */}
@@ -271,19 +271,19 @@ export const MatchScanModal = ({
 
             {/* Score */}
             <div className="shrink-0 flex flex-col items-center gap-1.5">
-              <div className="px-3 py-1 rounded-xl bg-slate-800 text-amber-400 border border-amber-500/30 font-changa text-2xl sm:text-3xl font-black">
-                {homeScore}  🆚  {awayScore}
+              <div className="px-3 py-1 rounded-xl bg-white/[0.04] text-amber-300 border border-white/10 font-changa text-2xl sm:text-3xl font-black">
+                {homeScore} <span className="text-slate-500 text-lg sm:text-xl">:</span> {awayScore}
               </div>
               {isAdminUnlocked && (
                 <div className="flex items-center gap-2 text-xs">
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => setHomeScore(s => Math.max(0, s - 1))} className="w-6 h-6 rounded bg-slate-800 text-white font-bold cursor-pointer">-</button>
-                    <button type="button" onClick={() => setHomeScore(s => Math.min(25, s + 1))} className="w-6 h-6 rounded bg-slate-800 text-white font-bold cursor-pointer">+</button>
+                    <button type="button" onClick={() => setHomeScore(s => Math.max(0, s - 1))} className="w-6 h-6 rounded bg-white/[0.06] text-white font-bold cursor-pointer">-</button>
+                    <button type="button" onClick={() => setHomeScore(s => Math.min(25, s + 1))} className="w-6 h-6 rounded bg-white/[0.06] text-white font-bold cursor-pointer">+</button>
                   </div>
                   <span className="text-slate-600">|</span>
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => setAwayScore(s => Math.max(0, s - 1))} className="w-6 h-6 rounded bg-slate-800 text-white font-bold cursor-pointer">-</button>
-                    <button type="button" onClick={() => setAwayScore(s => Math.min(25, s + 1))} className="w-6 h-6 rounded bg-slate-800 text-white font-bold cursor-pointer">+</button>
+                    <button type="button" onClick={() => setAwayScore(s => Math.max(0, s - 1))} className="w-6 h-6 rounded bg-white/[0.06] text-white font-bold cursor-pointer">-</button>
+                    <button type="button" onClick={() => setAwayScore(s => Math.min(25, s + 1))} className="w-6 h-6 rounded bg-white/[0.06] text-white font-bold cursor-pointer">+</button>
                   </div>
                 </div>
               )}
@@ -305,14 +305,14 @@ export const MatchScanModal = ({
           <div className="mt-2 text-[10px] text-slate-400 flex flex-col items-center justify-center gap-1">
             <span>
               {isTens 
-                ? '🔥 الفائز يحصل على نقطتين (1 نقطة فوز + 1 نقطة بونص تعشير) 🔟' 
+                ? 'الفائز يحصل على نقطتين (1 نقطة فوز + 1 نقطة بونص تعشير)' 
                 : isDraw 
                 ? 'تعادل بدون نقاط إضافية' 
                 : 'الفائز يحصل على نقطة واحدة'}
             </span>
             {!isAutoMatchComplete && (
-              <span className="text-amber-400 font-bold">
-                ⚠️ فريق مش مسجل في الفرق الثابتة لبعض اللاعبين — تم اختيار الأقرب تلقائياً
+              <span className="text-amber-300 font-bold">
+                فريق مش مسجل في الفرق الثابتة لبعض اللاعبين — تم اختيار الأقرب تلقائياً
               </span>
             )}
           </div>
@@ -322,13 +322,13 @@ export const MatchScanModal = ({
         <div className="grid grid-cols-2 gap-2.5 mb-4">
           
           {/* Home Side Card */}
-          <div className="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 relative">
+          <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/10 relative">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-black text-amber-400 flex items-center gap-1">
+              <span className="text-[11px] font-black text-amber-300 flex items-center gap-1">
                 <span>طرف الأرض</span>
               </span>
               {!isAdminUnlocked && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-0.5">
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 flex items-center gap-0.5">
                   <Lock className="w-2.5 h-2.5" />
                   <span>محمي ذكياً</span>
                 </span>
@@ -347,7 +347,7 @@ export const MatchScanModal = ({
                 ))}
               </select>
             ) : (
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-800/80 mb-2">
+              <div className="flex items-center gap-2 p-2 rounded-xl bg-white/[0.03] border border-white/10 mb-2">
                 <span className="text-xl">{homePlayer?.avatar || '⚽'}</span>
                 <div className="min-w-0">
                   <div className="font-black text-xs text-white truncate">{homePlayer?.name || 'غير معروف'}</div>
@@ -358,7 +358,7 @@ export const MatchScanModal = ({
 
             {/* Second Player Dropdown if 2vs2 */}
             {matchMode === '2vs2' && (
-              <div className="mt-2 pt-2 border-t border-slate-800/60">
+              <div className="mt-2 pt-2 border-t border-white/5">
                 <label className="block text-[10px] font-bold text-amber-300 mb-1">
                   شريك صاحب الأرض (+1):
                 </label>
@@ -380,13 +380,13 @@ export const MatchScanModal = ({
           </div>
 
           {/* Away Side Card */}
-          <div className="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 relative">
+          <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/10 relative">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-black text-amber-400 flex items-center gap-1">
+              <span className="text-[11px] font-black text-amber-300 flex items-center gap-1">
                 <span>طرف الضيف</span>
               </span>
               {!isAdminUnlocked && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-0.5">
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 flex items-center gap-0.5">
                   <Lock className="w-2.5 h-2.5" />
                   <span>محمي ذكياً</span>
                 </span>
@@ -405,7 +405,7 @@ export const MatchScanModal = ({
                 ))}
               </select>
             ) : (
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-800/80 mb-2">
+              <div className="flex items-center gap-2 p-2 rounded-xl bg-white/[0.03] border border-white/10 mb-2">
                 <span className="text-xl">{awayPlayer?.avatar || '🎮'}</span>
                 <div className="min-w-0">
                   <div className="font-black text-xs text-white truncate">{awayPlayer?.name || 'غير معروف'}</div>
@@ -416,7 +416,7 @@ export const MatchScanModal = ({
 
             {/* Second Player Dropdown if 2vs2 */}
             {matchMode === '2vs2' && (
-              <div className="mt-2 pt-2 border-t border-slate-800/60">
+              <div className="mt-2 pt-2 border-t border-white/5">
                 <label className="block text-[10px] font-bold text-amber-300 mb-1">
                   شريك الضيف (+1):
                 </label>
@@ -446,13 +446,13 @@ export const MatchScanModal = ({
               <button
                 type="button"
                 onClick={() => setShowPinPrompt(true)}
-                className="text-[10px] text-slate-400 hover:text-amber-400 flex items-center gap-1 mx-auto transition cursor-pointer"
+                className="text-[10px] text-slate-400 hover:text-amber-300 flex items-center gap-1 mx-auto transition cursor-pointer"
               >
                 <Lock className="w-3 h-3" />
                 <span>الأسماء مقفولة ضد التلاعب • هل أنت الأدمن وعاوز تعدل يدوي؟</span>
               </button>
             ) : (
-              <div className="flex items-center justify-center gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800 max-w-xs mx-auto">
+              <div className="flex items-center justify-center gap-2 p-2 rounded-xl bg-white/[0.03] border border-white/10 max-w-xs mx-auto">
                 <input
                   type="password"
                   placeholder="PIN الأدمن"
@@ -464,7 +464,7 @@ export const MatchScanModal = ({
                 <button
                   type="button"
                   onClick={handleUnlockAdmin}
-                  className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
                 >
                   فتح
                 </button>
@@ -490,10 +490,10 @@ export const MatchScanModal = ({
           <button
             onClick={handleConfirm}
             disabled={isSubmitting || homePlayerId === awayPlayerId}
-            className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-400 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/25 active:scale-98 transition disabled:opacity-50 cursor-pointer"
+            className="w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base flex items-center justify-center gap-2 active:scale-98 transition disabled:opacity-50 cursor-pointer"
           >
             <Check className="w-5 h-5 stroke-[3]" />
-            <span>{isSubmitting ? 'جاري الاعتماد وتحديث الترتيب...' : '✅ اعتمد النتيجة الموثقة'}</span>
+            <span>{isSubmitting ? 'جاري الاعتماد وتحديث الترتيب...' : 'اعتمد النتيجة الموثقة'}</span>
           </button>
 
           <button
@@ -502,10 +502,10 @@ export const MatchScanModal = ({
               onRetakePhoto?.();
             }}
             disabled={isSubmitting}
-            className="w-full py-2 px-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center gap-2 border border-slate-700 transition cursor-pointer"
+            className="w-full py-2 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-bold text-xs flex items-center justify-center gap-2 border border-white/10 transition cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5 text-slate-400" />
-            <span>🔄 إعادة التصوير</span>
+            <span>إعادة التصوير</span>
           </button>
         </div>
 

@@ -1,8 +1,8 @@
 import React from 'react';
-import { Crown, Flame, Zap, Snowflake, ChevronLeft, Award } from 'lucide-react';
+import { Crown, Flame, Zap, Snowflake, Award, User, Users } from 'lucide-react';
 import { sortPlayersStandings, getPlayerModeStats } from '../services/firebase';
 
-export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, mode = '1vs1' }) => {
+export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, mode = '1vs1', onModeChange }) => {
   // Sort strictly: Points DESC -> Tens DESC -> GD DESC -> GF DESC (for this mode)
   const sortedPlayers = sortPlayersStandings(players, mode);
 
@@ -12,10 +12,10 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
     if (streak >= 5) {
       return (
         <span 
-          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-yellow-300 border border-yellow-500/40 shadow-sm animate-pulse"
+          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400/10 text-amber-300 border border-amber-400/20"
           title={`سلسلة انتصارات أسطورية: ${streak} ماتشات متتالية!`}
         >
-          <Zap className="w-3 h-3 text-yellow-300 fill-yellow-300" />
+          <Zap className="w-3 h-3 text-amber-300 fill-amber-300" />
           <span>{streak}</span>
         </span>
       );
@@ -24,10 +24,10 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
     if (streak >= 3) {
       return (
         <span 
-          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/15 text-orange-400 border border-orange-500/30"
+          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-orange-400/10 text-orange-300 border border-orange-400/20"
           title={`سلسلة انتصارات مشتعلة: ${streak} ماتشات متتالية`}
         >
-          <Flame className="w-3 h-3 text-orange-500 fill-orange-500" />
+          <Flame className="w-3 h-3 text-orange-300 fill-orange-300" />
           <span>{streak}</span>
         </span>
       );
@@ -36,10 +36,10 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
     if (streak <= -3) {
       return (
         <span 
-          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-sky-500/15 text-sky-400 border border-sky-500/30"
+          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-sky-400/10 text-sky-300 border border-sky-400/20"
           title={`سلسلة هزائم مجمدة: ${Math.abs(streak)} ماتشات متتالية`}
         >
-          <Snowflake className="w-3 h-3 text-sky-400" />
+          <Snowflake className="w-3 h-3 text-sky-300" />
           <span>{Math.abs(streak)}</span>
         </span>
       );
@@ -49,45 +49,67 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
   };
 
   return (
-    <div className="rounded-2xl bg-slate-900/80 backdrop-blur-md border border-slate-800/90 shadow-2xl overflow-hidden mb-6">
+    <div className="rounded-3xl bg-white/[0.04] border border-white/10 shadow-lg overflow-hidden">
       
       {/* Table Header / Title */}
-      <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800/80 bg-slate-950/40">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/20">
-            <Crown className="w-4 h-4 animate-crown-glow" />
+      <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-white/5">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="p-1.5 rounded-xl bg-amber-400/10 text-amber-300 border border-amber-400/20 shrink-0">
+            <Crown className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-black text-sm sm:text-base text-white tracking-tight">
-              جدول ترتيب الدوري {mode === '2vs2' ? '— مالتي 👥' : '— فردي ⚽'}
+          <div className="min-w-0">
+            <h3 className="font-black text-sm sm:text-base text-white tracking-tight truncate">
+              جدول ترتيب الدوري {mode === '2vs2' ? '— مالتي' : '— فردي'}
             </h3>
             <span className="text-[10px] text-slate-400 block -mt-0.5">
-              الفوز: نقطة • التعشير (10+ أهداف): نقطتان 🔟
+              الفوز: نقطة • التعشير (10+ أهداف): نقطتان
             </span>
           </div>
         </div>
-        <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">
-          الترتيب بالنقاط ثم التعشير ثم فارق الأهداف
-        </span>
+
+        {/* Compact mode switch: فردي / مالتي */}
+        <div className="flex items-center p-0.5 rounded-xl bg-white/[0.04] border border-white/10 shrink-0">
+          <button
+            onClick={() => onModeChange?.('1vs1')}
+            className={`flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg font-black text-xs transition-all cursor-pointer ${
+              mode === '1vs1'
+                ? 'bg-amber-400 text-slate-950'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <User className="w-3.5 h-3.5" />
+            <span>فردي</span>
+          </button>
+          <button
+            onClick={() => onModeChange?.('2vs2')}
+            className={`flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg font-black text-xs transition-all cursor-pointer ${
+              mode === '2vs2'
+                ? 'bg-amber-400 text-slate-950'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>مالتي</span>
+          </button>
+        </div>
       </div>
 
       {/* Table Responsive Wrapper */}
       <div className="overflow-x-auto">
         <table className="w-full text-right border-collapse">
           <thead>
-            <tr className="border-b border-slate-800/80 bg-slate-950/70 text-[11px] font-bold text-slate-400 select-none">
+            <tr className="border-b border-white/5 text-[11px] font-bold text-slate-400 select-none">
               <th className="py-2.5 px-2.5 text-center w-9">#</th>
               <th className="py-2.5 px-3 text-right">اللاعب</th>
               <th className="py-2.5 px-2 text-center" title="لعب">لعب</th>
               <th className="py-2.5 px-2 text-center text-emerald-400" title="فوز">ف</th>
               <th className="py-2.5 px-2 text-center text-rose-400" title="خسارة">خ</th>
-              <th className="py-2.5 px-2 text-center text-amber-400 font-black" title="التعشير (أهداف 10+)">🔟</th>
+              <th className="py-2.5 px-2 text-center text-amber-300 font-black" title="التعشير (أهداف 10+)">10+</th>
               <th className="py-2.5 px-2 text-center" title="فارق الأهداف">فرق</th>
               <th className="py-2.5 px-3 text-center text-amber-300 font-black text-xs sm:text-sm" title="النقاط">نقط</th>
-              <th className="py-2.5 px-2 text-center w-5"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/40 text-xs sm:text-sm">
+          <tbody className="divide-y divide-white/5 text-xs sm:text-sm">
             {sortedPlayers.map((player, index) => {
               const rank = index + 1;
               const isKing = rank === 1;
@@ -105,24 +127,24 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
                   onClick={() => onSelectPlayer(player)}
                   className={`group cursor-pointer transition-all ${
                     isKing
-                      ? 'bg-gradient-to-r from-amber-500/[0.12] via-slate-900/60 to-transparent hover:from-amber-500/[0.18]'
+                      ? 'bg-amber-400/[0.07] hover:bg-amber-400/[0.11]'
                       : isCurrentMe
-                      ? 'bg-blue-500/[0.08] hover:bg-blue-500/[0.14]'
-                      : 'hover:bg-slate-800/50'
-                  } ${isHighStreak ? 'ring-1 ring-inset ring-amber-400/40 shadow-[0_0_15px_rgba(245,158,11,0.1)]' : ''}`}
+                      ? 'bg-blue-400/[0.07] hover:bg-blue-400/[0.12]'
+                      : 'hover:bg-white/[0.03]'
+                  } ${isHighStreak ? 'ring-1 ring-inset ring-amber-400/25' : ''}`}
                 >
                   
                   {/* Rank Column */}
-                  <td className="py-3 px-2.5 text-center font-black">
+                  <td className="py-3.5 px-2.5 text-center font-black">
                     {isKing ? (
                       <div className="flex items-center justify-center">
-                        <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950 text-xs shadow-md shadow-amber-500/30">
-                          👑
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-amber-400 text-slate-950">
+                          <Crown className="w-3.5 h-3.5" />
                         </span>
                       </div>
                     ) : (
                       <span className={`text-xs ${
-                        rank <= 3 ? 'text-amber-400 font-extrabold' : 'text-slate-500'
+                        rank <= 3 ? 'text-amber-300 font-extrabold' : 'text-slate-500'
                       }`}>
                         {rank}
                       </span>
@@ -130,7 +152,7 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
                   </td>
 
                   {/* Player Info + Streak Badge */}
-                  <td className="py-3 px-3">
+                  <td className="py-3.5 px-3">
                     <div className="flex items-center gap-2">
                       <div 
                         className="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold shadow-inner shrink-0"
@@ -153,8 +175,8 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
                           
                           {/* Current King Tag */}
                           {isKing && (
-                            <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 shrink-0 shadow-sm">
-                              كينج اوف جيم 👑
+                            <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 shrink-0">
+                              كينج اوف جيم
                             </span>
                           )}
 
@@ -173,24 +195,24 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
                   </td>
 
                   {/* Played (لعب) */}
-                  <td className="py-3 px-2 text-center text-xs font-semibold text-slate-300">
+                  <td className="py-3.5 px-2 text-center text-xs font-semibold text-slate-300">
                     {s.played || 0}
                   </td>
 
                   {/* Won (ف) */}
-                  <td className="py-3 px-2 text-center text-xs font-bold text-emerald-400">
+                  <td className="py-3.5 px-2 text-center text-xs font-bold text-emerald-400">
                     {s.won || 0}
                   </td>
 
                   {/* Lost (خ) */}
-                  <td className="py-3 px-2 text-center text-xs font-medium text-rose-400">
+                  <td className="py-3.5 px-2 text-center text-xs font-medium text-rose-400">
                     {s.lost || 0}
                   </td>
 
-                  {/* Tens / التعشير count (🔟) */}
-                  <td className="py-3 px-2 text-center">
+                  {/* Tens / التعشير count */}
+                  <td className="py-3.5 px-2 text-center">
                     {(s.tens || 0) > 0 ? (
-                      <span className="inline-block px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-black text-xs border border-amber-500/30">
+                      <span className="inline-block px-1.5 py-0.5 rounded-md bg-amber-400/10 text-amber-300 font-black text-xs border border-amber-400/20">
                         {s.tens}
                       </span>
                     ) : (
@@ -199,22 +221,17 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
                   </td>
 
                   {/* Goal Difference (فرق) */}
-                  <td className={`py-3 px-2 text-center text-xs font-bold ${
+                  <td className={`py-3.5 px-2 text-center text-xs font-bold ${
                     gd > 0 ? 'text-emerald-400' : gd < 0 ? 'text-rose-400' : 'text-slate-400'
                   }`}>
                     {gd > 0 ? `+${gd}` : gd}
                   </td>
 
                   {/* Points (نقط) */}
-                  <td className="py-3 px-3 text-center">
-                    <span className="inline-block px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 font-black text-xs sm:text-sm border border-amber-500/30 shadow-inner">
+                  <td className="py-3.5 px-3 text-center">
+                    <span className="inline-block px-2.5 py-1 rounded-xl bg-amber-400/10 text-amber-300 font-black text-xs sm:text-sm border border-amber-400/20">
                       {s.points || 0}
                     </span>
-                  </td>
-
-                  {/* Arrow Indicator */}
-                  <td className="py-3 px-2 text-center">
-                    <ChevronLeft className="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-300 transition" />
                   </td>
 
                 </tr>

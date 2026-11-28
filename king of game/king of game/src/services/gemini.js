@@ -186,6 +186,9 @@ const NO_MATCH_ERROR = 'الصورة لا تُظهر نتيجة ماتش واض�
  * made-up "verified" result (e.g. a hallucinated 0-0 from a random photo).
  * A real 0-0 draw with readable team names still passes — only unreadable or
  * unrecognizable 0-0 results are rejected.
+ * NOTE: the model's player_id guesses are NOT treated as evidence on their own —
+ * they come from the same possibly-hallucinated response as the team names, so
+ * empty team names reject the result even when player_ids are present.
  */
 const validateDetection = (parsed, players = []) => {
   const homeTeam = String(parsed?.home_team || '').trim();
@@ -197,21 +200,26 @@ const validateDetection = (parsed, players = []) => {
   if (parsed?.no_match === true) {
     throw new Error(NO_MATCH_ERROR);
   }
-  // 2. No team names at all and no players identified — nothing was read.
+  // 2. No team names at all — nothing readable was found, whatever player_ids
+  // the model guessed. (Live test 2026-11-28: a non-match photo returned empty
+  // team names with guessed player_ids and slipped through the old check.)
   const homeEmpty = !homeTeam || PLACEHOLDER_TEAMS.includes(homeTeam);
   const awayEmpty = !awayTeam || PLACEHOLDER_TEAMS.includes(awayTeam);
-  if (homeEmpty && awayEmpty && !parsed?.home_player_id && !parsed?.away_player_id) {
+  if (homeEmpty && awayEmpty) {
     throw new Error(NO_MATCH_ERROR);
   }
   // 3. Same team on both sides — a hallucinated or broken read.
   if (homeTeam && awayTeam && homeTeam.toLowerCase() === awayTeam.toLowerCase()) {
     throw new Error(NO_MATCH_ERROR);
   }
-  // 4. A 0-0 where neither team is recognizable as a real club or a league
+  // 4. Same player identified on both sides — a hallucinated or broken read.
+  if (parsed?.home_player_id && parsed.home_player_id === parsed?.away_player_id) {
+    throw new Error(NO_MATCH_ERROR);
+  }
+  // 5. A 0-0 where neither team is recognizable as a real club or a league
   // player's team — the classic hallucinated "safe" result for a non-match photo.
   if (homeScore === 0 && awayScore === 0 &&
-      !isRecognizableTeam(homeTeam, players) && !isRecognizableTeam(awayTeam, players) &&
-      !parsed?.home_player_id && !parsed?.away_player_id) {
+      !isRecognizableTeam(homeTeam, players) && !isRecognizableTeam(awayTeam, players)) {
     throw new Error(NO_MATCH_ERROR);
   }
 };

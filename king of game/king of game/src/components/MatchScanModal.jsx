@@ -218,17 +218,21 @@ export const MatchScanModal = ({
               alt="لقطة شاشة الماتش" 
               className="w-full h-full object-cover opacity-85" 
             />
-            <div className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 text-[10px] font-bold text-amber-300 border border-amber-400/20 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>مفحوص وموثق ذكياً</span>
-            </div>
+            {/* Only show the "verified" badge when the AI actually verified a result —
+                never on a failed/unreadable scan (apiError), where the fields are manual. */}
+            {!detection?.apiError && (
+              <div className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 text-[10px] font-bold text-amber-300 border border-amber-400/20 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>مفحوص وموثق ذكياً</span>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Edge Case: API Error Fallback Notice */}
+        {/* Edge Case: API Error / Unreadable Photo Notice */}
         {detection?.apiError && (
           <div className="mb-3 p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-300 text-xs text-center font-bold">
-            السيرفر كان مشغولاً أو مفتاح الذكاء الاصطناعي يحتاج تجديد — تم فتح الحقول لتحديد الأطراف والسكور من الصورة مباشرة واعتمادها فوراً!
+            مش قادر أقرأ نتيجة ماتش واضحة من الصورة — اتأكد إن الصورة لشاشة نتيجة ماتش، أو حدّد الأطراف والسكور يدوياً من الصورة.
           </div>
         )}
 

@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6KvTXR5paxJa6dObsYWYUJmkidiSjA8SWSwzgoe9SgUuw';
+const DEFAULT_GEMINI_KEY = '';
 
 /**
  * Get Gemini API Key from localStorage, env, or built-in default
@@ -134,12 +134,12 @@ const withTimeout = (promise, ms = 12000) => {
 };
 
 // Waterfall list of models for maximum reliability and zero 503 downtime
+// Order matters for the free quota: gemini-3.5-flash-lite first (500 requests/day free),
+// then gemini-flash-lite-latest and gemini-3.8-flash (20 requests/day each).
 const CANDIDATE_VISION_MODELS = [
-  'gemini-flash-lite-latest',
   'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-3.8-flash',
-  'gemini-3.5-flash'
+  'gemini-flash-lite-latest',
+  'gemini-3.8-flash'
 ];
 
 /**
@@ -155,6 +155,65 @@ const sanitizeRealisticScore = (val) => {
     return 0;
   }
   return num;
+};
+
+// Team-name placeholders the code itself fills in when the AI found nothing.
+const PLACEHOLDER_TEAMS = ['فريق الذهاب', 'فريق الإياب', 'فريق الأرض', 'فريق الضيف', 'فريق', ''];
+
+// Does this detected team name match a known club or any league player's fixed team?
+// (normalizeText / getClubCanonicalGroup are defined below; they are only called
+// at scan time, after the whole module has loaded.)
+const isRecognizableTeam = (team, players = []) => {
+  const norm = normalizeText(team || '');
+  if (!norm) return false;
+  if (getClubCanonicalGroup(norm) !== null) return true;
+  for (const p of players) {
+    for (const t of (p.teams || [])) {
+      const normTeam = normalizeText(t);
+      if (!normTeam) continue;
+      if (norm === normTeam) return true;
+      if (norm.includes(normTeam) || normTeam.includes(norm)) return true;
+    }
+  }
+  return false;
+};
+
+const NO_MATCH_ERROR = 'الصورة لا تُظهر نتيجة ماتش واضحة — جرّب صورة أوضح لشاشة نتيجة الماتش، أو أدخل النتيجة يدوياً من الصورة.';
+
+/**
+ * Rejects detections that are not a real match result screen, so the app falls
+ * back to manual entry (which requires the player's PIN) instead of showing a
+ * made-up "verified" result (e.g. a hallucinated 0-0 from a random photo).
+ * A real 0-0 draw with readable team names still passes — only unreadable or
+ * unrecognizable 0-0 results are rejected.
+ */
+const validateDetection = (parsed, players = []) => {
+  const homeTeam = String(parsed?.home_team || '').trim();
+  const awayTeam = String(parsed?.away_team || '').trim();
+  const homeScore = sanitizeRealisticScore(parsed?.home_score);
+  const awayScore = sanitizeRealisticScore(parsed?.away_score);
+
+  // 1. The model itself says this is not a match screen.
+  if (parsed?.no_match === true) {
+    throw new Error(NO_MATCH_ERROR);
+  }
+  // 2. No team names at all and no players identified — nothing was read.
+  const homeEmpty = !homeTeam || PLACEHOLDER_TEAMS.includes(homeTeam);
+  const awayEmpty = !awayTeam || PLACEHOLDER_TEAMS.includes(awayTeam);
+  if (homeEmpty && awayEmpty && !parsed?.home_player_id && !parsed?.away_player_id) {
+    throw new Error(NO_MATCH_ERROR);
+  }
+  // 3. Same team on both sides — a hallucinated or broken read.
+  if (homeTeam && awayTeam && homeTeam.toLowerCase() === awayTeam.toLowerCase()) {
+    throw new Error(NO_MATCH_ERROR);
+  }
+  // 4. A 0-0 where neither team is recognizable as a real club or a league
+  // player's team — the classic hallucinated "safe" result for a non-match photo.
+  if (homeScore === 0 && awayScore === 0 &&
+      !isRecognizableTeam(homeTeam, players) && !isRecognizableTeam(awayTeam, players) &&
+      !parsed?.home_player_id && !parsed?.away_player_id) {
+    throw new Error(NO_MATCH_ERROR);
+  }
 };
 
 /**
@@ -179,6 +238,11 @@ export const analyzeMatchPhotoWithGemini = async (base64Image, mimeType = 'image
   const prompt = `You are an expert sports video game scoreboard scanner (EA Sports FC, eFootball, FIFA, PES).
 Inspect this TV/monitor photo carefully — whether it is a live match HUD or the post-match statistics screen (Match Facts / ملخص المباراة / إحصائيات المباراة).
 
+FIRST — CHECK THAT THIS IS A MATCH SCREEN AT ALL:
+- If the image does NOT clearly show a football match scoreboard or result screen (two teams and a goals score), do NOT invent teams, players, or a score. This includes random photos, landscapes, people, text, menus, or anything that is not a match result screen.
+- In that case return "no_match": true with empty team names ("") and 0 scores.
+- NEVER invent a team name, a score, or a player_id. If a team name or a score is not clearly readable in the image, leave it empty ("") / null — do not guess.
+
 CRITICAL SCORE EXTRACTION INSTRUCTIONS:
 - The match score is the FINAL GOALS SCORE (e.g. 2-1, 3-0, 4-2, 1-0, 0-0).
 - The score is usually shown at the VERY TOP banner between the two team names or club crests.
@@ -193,6 +257,7 @@ Extract:
 4. "away_team": Team on the RIGHT / Away.
 5. "away_player_id": The matching "player_id" from KNOWN LEAGUE PLAYERS for the RIGHT / Away team (or null if none match).
 6. "away_score": Final goals of the Away team (small integer between 0 and 25).
+7. "no_match": true ONLY when the image does not show a match result screen at all (no two teams and no goals score visible) — never invent teams or a score in that case.
 
 CRITICAL REALISTIC SCORE RULES:
 - Football match scores are strictly small integers between 0 and 25 (e.g. 2-1, 4-3, 10-2).
@@ -206,7 +271,8 @@ Output MUST be strictly valid JSON matching this exact schema:
   "home_score": 0,
   "away_team": "string",
   "away_player_id": "string or null",
-  "away_score": 0
+  "away_score": 0,
+  "no_match": false
 }`;
 
   const imagePart = {
@@ -230,7 +296,7 @@ Output MUST be strictly valid JSON matching this exact schema:
           generationConfig: { responseMimeType: 'application/json' }
         });
 
-        const result = await withTimeout(model.generateContent([prompt, imagePart]), 10000);
+        const result = await withTimeout(model.generateContent([prompt, imagePart]), 30000);
         const response = await result.response;
         const text = response.text();
         const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
@@ -238,6 +304,9 @@ Output MUST be strictly valid JSON matching this exact schema:
 
         const home_score = sanitizeRealisticScore(parsed.home_score);
         const away_score = sanitizeRealisticScore(parsed.away_score);
+
+        // Reject hallucinated / non-match results before they can look "verified".
+        validateDetection(parsed, allPlayers);
 
         console.log(`[Gemini Vision] Succeeded with ${modelName}:`, {
           home_team: parsed.home_team,
@@ -298,6 +367,9 @@ Output MUST be strictly valid JSON matching this exact schema:
         const home_score = sanitizeRealisticScore(parsed.home_score);
         const away_score = sanitizeRealisticScore(parsed.away_score);
 
+        // Reject hallucinated / non-match results before they can look "verified".
+        validateDetection(parsed, allPlayers);
+
         return {
           home_team: String(parsed.home_team || 'فريق الذهاب'),
           home_player_id: parsed.home_player_id || null,
@@ -310,11 +382,15 @@ Output MUST be strictly valid JSON matching this exact schema:
         };
       }
     } catch (groqErr) {
+      if (groqErr.message === NO_MATCH_ERROR) throw groqErr;
       console.warn('[Vision Fallback] Groq vision failed:', groqErr);
     }
   }
 
   console.error('All vision models failed:', lastError);
+  // A "not a match screen" verdict must reach the user as-is (so the app opens
+  // manual entry), not as a generic "server busy" message.
+  if (lastError && lastError.message === NO_MATCH_ERROR) throw lastError;
   throw new Error('السيرفر مشغول حالياً في معالجة الصور. برجاء إعادة المحاولة بصورة أوضح.');
 };
 

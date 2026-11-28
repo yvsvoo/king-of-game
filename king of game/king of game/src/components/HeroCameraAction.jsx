@@ -8,6 +8,8 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
   const [isScanning, setIsScanning] = useState(false);
   const [scanStatus, setScanStatus] = useState('');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [scanPreview, setScanPreview] = useState('');
+  const cancelledRef = useRef(false);
 
   useEffect(() => {
     let timer = null;
@@ -27,17 +29,25 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
   const processImageFile = async (file) => {
     if (!file) return;
 
+    let compressed = null;
+    cancelledRef.current = false;
+    // Show the photo right away, so a weak connection never leaves a blank screen
+    setScanPreview(URL.createObjectURL(file));
+
     try {
       setIsScanning(true);
       setScanStatus('جاري ضغط وتحسين الصورة في ثوانٍ...');
       
-      const compressed = await compressImage(file, 800, 0.75);
+      compressed = await compressImage(file, 800, 0.75);
+      setScanPreview(compressed.dataUrl);
 
       setScanStatus('الذكاء الاصطناعي بيتعرف على الماتش واللاعبين...');
       const detectionResult = await analyzeMatchPhotoWithGemini(compressed.base64, compressed.mimeType, players);
 
+      if (cancelledRef.current) return;
       setIsScanning(false);
       setScanStatus('');
+      setScanPreview('');
 
       // Forward results and preview dataUrl to modal
       onScanComplete({
@@ -46,12 +56,14 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
       });
     } catch (err) {
       console.error(err);
+      if (cancelledRef.current) return;
       setIsScanning(false);
       setScanStatus('');
+      setScanPreview('');
       
       // Fallback: Still open modal so the match is never lost and user can review photo directly
       onScanComplete({
-        previewUrl: compressed.dataUrl,
+        previewUrl: compressed?.dataUrl || '',
         detection: {
           home_team: '',
           home_score: 0,
@@ -61,6 +73,25 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
         }
       });
     }
+  };
+
+  // Let the user stop waiting on a weak connection and enter the result manually
+  const handleCancelScan = () => {
+    cancelledRef.current = true;
+    setIsScanning(false);
+    setScanStatus('');
+    const preview = scanPreview;
+    setScanPreview('');
+    onScanComplete({
+      previewUrl: preview,
+      detection: {
+        home_team: '',
+        home_score: 0,
+        away_team: '',
+        away_score: 0,
+        apiError: ''
+      }
+    });
   };
 
   const handleCameraChange = (e) => {
@@ -102,6 +133,13 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
       {isScanning ? (
         /* Fast Scanning Animation with timer */
         <div className="flex flex-col items-center justify-center py-6 text-center">
+          {scanPreview && (
+            <img
+              src={scanPreview}
+              alt="صورة الماتش"
+              className="w-full max-w-xs rounded-2xl border border-slate-700 mb-4 object-cover"
+            />
+          )}
           <div className="relative w-20 h-20 mb-4 flex items-center justify-center">
             <div className="absolute inset-0 rounded-full border-2 border-amber-400/40 animate-ping" />
             <div className="absolute inset-1 rounded-full border-2 border-emerald-400/60 animate-spin" />
@@ -118,6 +156,12 @@ export const HeroCameraAction = ({ onScanComplete, players = [] }) => {
           <p className="text-xs text-slate-400 font-medium">
             {scanStatus}
           </p>
+          <button
+            onClick={handleCancelScan}
+            className="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold active:scale-95 transition cursor-pointer"
+          >
+            إلغاء وإدخال النتيجة يدوياً
+          </button>
         </div>
       ) : (
         /* Normal Hero Action */

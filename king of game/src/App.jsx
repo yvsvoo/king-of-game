@@ -10,12 +10,15 @@ import { MatchShareModal } from './components/MatchShareModal';
 import { PlayerProfileModal } from './components/PlayerProfileModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { AdminModal } from './components/AdminModal';
+import { ChampionModal } from './components/ChampionModal';
 
 import { 
   subscribeToPlayers, 
   subscribeToMatches, 
   subscribeToSettings, 
-  recordMatch 
+  recordMatch,
+  getSeasonChampion,
+  archiveSeasonAndReset
 } from './services/firebase';
 import { broadcastMatchPush } from './services/notifications';
 
@@ -40,6 +43,10 @@ export function App() {
   // Scanned match flow
   const [scannedData, setScannedData] = useState(null);
   const [activeShareMatch, setActiveShareMatch] = useState(null);
+
+  // Season champion celebration (first to the target points wins)
+  const [showChampion, setShowChampion] = useState(false);
+  const [dismissedChampionKey, setDismissedChampionKey] = useState(null);
 
   // PWA Install Prompt
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -91,6 +98,40 @@ export function App() {
   }, [players, currentPlayerId]);
 
   const currentPlayer = players.find(p => p.id === currentPlayerId);
+
+  // Season race: first player to reach the target points wins the season
+  const targetPoints = settings?.season_target_points || 30;
+  const champion = getSeasonChampion(players, targetPoints);
+  const championKey = champion ? `${settings?.current_season || 1}:${champion.id}` : null;
+
+  // Celebrate once when a champion emerges (per season + player)
+  useEffect(() => {
+    if (!champion || !championKey) return;
+    if (dismissedChampionKey === championKey) return;
+    setShowChampion(true);
+    try {
+      confetti({
+        particleCount: 160,
+        spread: 100,
+        origin: { y: 0.6 },
+        colors: ['#f59e0b', '#10b981', '#38bdf8', '#fbbf24', '#ffffff']
+      });
+      setTimeout(() => {
+        try { confetti({ particleCount: 100, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors: ['#f59e0b', '#fbbf24', '#ffffff'] }); } catch {}
+        try { confetti({ particleCount: 100, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors: ['#f59e0b', '#fbbf24', '#ffffff'] }); } catch {}
+      }, 350);
+    } catch (e) {
+      console.warn('Champion confetti failed', e);
+    }
+  }, [champion, championKey, dismissedChampionKey]);
+
+  // Archive the finished season and start the next one
+  const handleArchiveChampion = async () => {
+    if (!champion) return;
+    await archiveSeasonAndReset(players, settings?.current_season || 1, champion);
+    setDismissedChampionKey(null);
+    setShowChampion(false);
+  };
 
   const handleSelectUser = (player) => {
     setCurrentPlayerId(player.id);
@@ -186,6 +227,7 @@ export function App() {
           <StandingsTable
             players={players}
             currentPlayerId={currentPlayerId}
+            targetPoints={targetPoints}
             onSelectPlayer={(p) => setSelectedProfilePlayer(p)}
           />
         )}
@@ -269,6 +311,20 @@ export function App() {
           settings={settings}
           onClose={() => setShowAdmin(false)}
           onDataReset={() => {}}
+        />
+      )}
+
+      {/* Season Champion Celebration Modal */}
+      {showChampion && champion && (
+        <ChampionModal
+          champion={champion}
+          seasonNumber={settings?.current_season || 1}
+          targetPoints={targetPoints}
+          onArchive={handleArchiveChampion}
+          onClose={() => {
+            setShowChampion(false);
+            setDismissedChampionKey(championKey);
+          }}
         />
       )}
 

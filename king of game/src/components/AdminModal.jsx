@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   X, Shield, Lock, Users, History, Sliders, Plus, Trash2,
   RotateCcw, Save, Key, Sparkles, Check, Database, RefreshCw,
-  Edit3, Award, Trophy
+  Edit3, Award, Trophy, Target
 } from 'lucide-react';
 import {
   addPlayer,
@@ -51,6 +51,12 @@ export const AdminModal = ({
   // Season & PIN state
   const [currentSeason, setCurrentSeason] = useState(settings?.current_season || 1);
   const [newAdminPin, setNewAdminPin] = useState(settings?.admin_pin || '1234');
+  const [targetPoints, setTargetPoints] = useState(settings?.season_target_points || 30);
+
+  // Current leader (context for the season target)
+  const leader = players.length
+    ? [...players].sort((a, b) => (b.points || 0) - (a.points || 0))[0]
+    : null;
 
   // Gemini API Key State
   const [geminiKeyInput, setGeminiKeyInput] = useState(getGeminiApiKey());
@@ -177,7 +183,8 @@ export const AdminModal = ({
   const handleSaveSettings = async () => {
     await saveAdminSettings({
       admin_pin: newAdminPin,
-      current_season: Number(currentSeason)
+      current_season: Number(currentSeason),
+      season_target_points: Math.max(1, Number(targetPoints) || 30)
     });
     alert('تم حفظ الإعدادات بنجاح!');
   };
@@ -562,6 +569,28 @@ export const AdminModal = ({
                         className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono"
                       />
                     </div>
+                  </div>
+                  {/* Season target: first to this many points wins the season */}
+                  <div className="mb-3">
+                    <label className="block text-[10px] text-slate-400 mb-1 flex items-center gap-1">
+                      <Target className="w-3 h-3 text-amber-400" />
+                      <span>هدف نقط السيزون — أول واحد يوصله يكسب 🏆</span>
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min="1"
+                        value={targetPoints}
+                        onChange={(e) => setTargetPoints(e.target.value)}
+                        className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                      />
+                      <span className="text-[10px] text-slate-400 whitespace-nowrap">نقطة</span>
+                    </div>
+                    {leader && (
+                      <p className="text-[10px] text-slate-500 mt-1">
+                        المتصدر الحالي: {leader.name} — {leader.points || 0} نقطة
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-col sm:flex-row items-center gap-2">
                     <button

@@ -95,5 +95,7 @@ export const INITIAL_MATCHES = [];
 export const INITIAL_SETTINGS = {
   admin_pin: "1234",
   current_season: 1,
-  league_name: "دوري كينج اوف جيم 2026"
+  league_name: "دوري كينج اوف جيم 2026",
+  // Season race: first player to reach this many points wins the season
+  season_target_points: 30
 };

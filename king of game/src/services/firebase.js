@@ -144,6 +144,20 @@ export const sortPlayersStandings = (players = []) => {
   });
 };
 
+// ---------------- SEASON TARGET / CHAMPION ---------------- //
+
+/**
+ * Season race: the first player to reach the target points wins the season.
+ * Players come pre-sorted by the standings rules (points, then tens, then
+ * goal difference, then goals scored), so the first match is the champion
+ * by tie-break order. Returns the champion player object or null.
+ */
+export const getSeasonChampion = (players = [], targetPoints = 30) => {
+  const target = Number(targetPoints) || 0;
+  if (target <= 0) return null;
+  return sortPlayersStandings(players).find((p) => (p.points || 0) >= target) || null;
+};
+
 // ---------------- REALTIME SUBSCRIPTIONS ---------------- //
 
 export const subscribeToPlayers = (callback) => {

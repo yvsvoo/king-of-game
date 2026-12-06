@@ -2,9 +2,17 @@ import React from 'react';
 import { Crown, Flame, Zap, Snowflake, ChevronLeft, Award } from 'lucide-react';
 import { sortPlayersStandings } from '../services/firebase';
 
-export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }) => {
+export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, targetPoints = 30 }) => {
   // Sort strictly: Points DESC -> Tens DESC -> GD DESC -> GF DESC
   const sortedPlayers = sortPlayersStandings(players);
+
+  // Season race: first to `target` points wins the season
+  const target = Number(targetPoints) || 30;
+  const leader = sortedPlayers[0] || null;
+  const leaderPoints = leader ? (leader.points || 0) : 0;
+  const champion = leaderPoints >= target ? leader : null;
+  const progress = Math.min(100, Math.round((leaderPoints / target) * 100));
+  const remaining = Math.max(0, target - leaderPoints);
 
   const renderStreakBadge = (streak) => {
     if (!streak || streak === 0) return null;
@@ -71,6 +79,40 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }
         </span>
       </div>
 
+      {/* Season target race: first to `target` points wins the season */}
+      <div className="px-4 py-3 border-b border-slate-800/80 bg-slate-950/30">
+        {champion ? (
+          <div className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-transparent border border-amber-500/40 px-3 py-2">
+            <span className="text-lg leading-none">🏆</span>
+            <p className="text-xs sm:text-sm font-black text-amber-300">
+              {champion.name} وصل لـ {target} نقطة — بطل السيزون! 👑
+            </p>
+          </div>
+        ) : (
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-300">
+                🎯 سباق الـ {target} نقطة — أول واحد يوصل يكسب السيزون
+              </span>
+              <span className="text-[11px] sm:text-xs font-black text-amber-300 whitespace-nowrap">
+                {leader ? `${leader.name}: ${leaderPoints}/${target}` : `0/${target}`}
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-300 to-yellow-400 transition-all"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            {leader && (
+              <p className="text-[10px] text-slate-400 mt-1">
+                متبقي {remaining} {remaining === 1 ? 'نقطة' : 'نقاط'} للمتصدر {leader.name}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Table Responsive Wrapper */}
       <div className="overflow-x-auto">
         <table className="w-full text-right border-collapse">
@@ -91,6 +133,7 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }
             {sortedPlayers.map((player, index) => {
               const rank = index + 1;
               const isKing = rank === 1;
+              const isChampion = champion && player.id === champion.id;
               const isCurrentMe = player.id === currentPlayerId;
               const gd = (player.gf || 0) - (player.ga || 0);
               const streak = player.current_streak || 0;
@@ -152,6 +195,13 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId }
                           {isKing && (
                             <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 shrink-0 shadow-sm">
                               كينج اوف جيم 👑
+                            </span>
+                          )}
+
+                          {/* Season Champion Tag */}
+                          {isChampion && (
+                            <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shrink-0 shadow-sm">
+                              🏆 بطل السيزون
                             </span>
                           )}
 

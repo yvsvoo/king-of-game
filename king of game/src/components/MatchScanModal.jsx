@@ -241,6 +241,34 @@ export const MatchScanModal = ({
           </span>
         </div>
 
+        {/* Match Mode: 1v1 فردي | 2v2 مالتي */}
+        <div className="flex items-center p-1 rounded-2xl bg-slate-900/90 border border-slate-800 mb-4 max-w-xs mx-auto shadow-xl">
+          <button
+            type="button"
+            onClick={() => setMatchMode('1vs1')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer ${
+              matchMode === '1vs1'
+                ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <User className="w-4 h-4" />
+            <span>فردي 1v1</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMatchMode('2vs2')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer ${
+              matchMode === '2vs2'
+                ? 'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>مالتي 2v2 👥</span>
+          </button>
+        </div>
+
         {/* Team & Player Selectors */}
         <div className="grid grid-cols-2 gap-3 mb-5">
           
@@ -260,6 +288,26 @@ export const MatchScanModal = ({
                 </option>
               ))}
             </select>
+
+            {/* Second home player (2v2 مالتي only) */}
+            {matchMode === '2vs2' && (
+              <>
+                <label className="block text-[11px] font-bold text-amber-300 mb-1">
+                  اللاعب التاني (مع صاحب الأرض)؟
+                </label>
+                <select
+                  value={homePlayerId2}
+                  onChange={(e) => setHomePlayerId2(e.target.value)}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white mb-2 focus:border-amber-400 focus:outline-none"
+                >
+                  {players.map(p => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} {(p.id === homePlayerId || p.id === awayPlayerId || p.id === awayPlayerId2) ? '(محدد)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
             <label className="block text-[10px] text-slate-400 mb-1">الفريق المكتشف</label>
             <input
@@ -312,6 +360,26 @@ export const MatchScanModal = ({
                 </option>
               ))}
             </select>
+
+            {/* Second away player (2v2 مالتي only) */}
+            {matchMode === '2vs2' && (
+              <>
+                <label className="block text-[11px] font-bold text-amber-300 mb-1">
+                  اللاعب التاني (مع الضيف)؟
+                </label>
+                <select
+                  value={awayPlayerId2}
+                  onChange={(e) => setAwayPlayerId2(e.target.value)}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white mb-2 focus:border-amber-400 focus:outline-none"
+                >
+                  {players.map(p => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} {(p.id === awayPlayerId || p.id === homePlayerId || p.id === homePlayerId2) ? '(محدد)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
             <label className="block text-[10px] text-slate-400 mb-1">الفريق المكتشف</label>
             <input

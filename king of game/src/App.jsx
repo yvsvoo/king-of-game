@@ -247,7 +247,7 @@ export function App() {
       {/* Footer */}
       <footer className="border-t border-slate-900/80 bg-[#0B0F19] py-6 text-center text-xs text-slate-500">
         <p className="flex items-center justify-center gap-1.5 font-bold mb-1">
-          <span>👑</span>
+          <span className="inline-block animate-bounce-soft">👑</span>
           <span className="text-slate-300">كينج اوف جيم (King of Game)</span>
           <span>• دوري أصدقاء البلايستيشن</span>
         </p>

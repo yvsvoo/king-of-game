@@ -24,7 +24,7 @@ export const RecentMatches = ({ matches = [], onShareMatch, onSelectPlayer, play
 
       {/* Match Cards List */}
       <div className="divide-y divide-slate-800/50">
-        {matches.map((match) => {
+        {matches.map((match, index) => {
           const isHomeWinner = match.home_score > match.away_score;
           const isAwayWinner = match.away_score > match.home_score;
           const isDraw = match.home_score === match.away_score;
@@ -45,7 +45,8 @@ export const RecentMatches = ({ matches = [], onShareMatch, onSelectPlayer, play
           return (
             <div 
               key={match.id} 
-              className="p-3.5 sm:p-4 hover:bg-slate-800/40 transition-colors flex flex-col gap-2.5"
+              style={{ animationDelay: `${Math.min(index, 10) * 60}ms` }}
+              className="p-3.5 sm:p-4 hover:bg-slate-800/40 transition-colors flex flex-col gap-2.5 animate-fade-slide-in"
             >
               
               {/* Top Meta: Date + Badges + Share Button */}
@@ -97,7 +98,7 @@ export const RecentMatches = ({ matches = [], onShareMatch, onSelectPlayer, play
                 >
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
                     isHomeWinner 
-                      ? 'bg-amber-500/20 text-amber-400 ring-1 ring-amber-400/50' 
+                      ? 'bg-amber-500/20 text-amber-400 ring-1 ring-amber-400/50 animate-bounce-soft' 
                       : 'bg-slate-800 text-slate-400'
                   }`}>
                     {isHomeWinner ? '👑' : '⚽'}
@@ -147,7 +148,7 @@ export const RecentMatches = ({ matches = [], onShareMatch, onSelectPlayer, play
                   </div>
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
                     isAwayWinner 
-                      ? 'bg-amber-500/20 text-amber-400 ring-1 ring-amber-400/50' 
+                      ? 'bg-amber-500/20 text-amber-400 ring-1 ring-amber-400/50 animate-bounce-soft' 
                       : 'bg-slate-800 text-slate-400'
                   }`}>
                     {isAwayWinner ? '👑' : '🎮'}
@@ -159,7 +160,7 @@ export const RecentMatches = ({ matches = [], onShareMatch, onSelectPlayer, play
               {/* Trolling Message Banner for 10+ Goals */}
               {isTens && match.trolling_message && (
                 <div className="mt-1 p-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-slate-900 to-amber-500/5 border border-amber-500/20 text-xs font-bold text-amber-300 flex items-center gap-2">
-                  <span className="text-base">💀</span>
+                  <span className="text-base inline-block animate-bounce-soft">💀</span>
                   <span className="italic leading-relaxed">{match.trolling_message}</span>
                 </div>
               )}

@@ -113,7 +113,7 @@ export const HeroCameraAction = ({ onScanComplete }) => {
         /* Normal Hero Action */
         <div className="flex flex-col items-center text-center">
           
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-3 animate-float-slow">
             <Sparkles className="w-3.5 h-3.5" />
             <span>مسح فوري بـ Gemini AI لشاشة التلفزيون</span>
           </div>
@@ -129,12 +129,12 @@ export const HeroCameraAction = ({ onScanComplete }) => {
           <div className="w-full max-w-sm flex flex-col gap-2.5">
             <button
               onClick={() => cameraInputRef.current?.click()}
-              className="group relative w-full flex items-center justify-center gap-3 py-4 px-6 rounded-2xl font-black text-slate-950 text-base sm:text-lg bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 active:scale-[0.98] transition-all cursor-pointer"
+              className="group relative w-full flex items-center justify-center gap-3 py-4 px-6 rounded-2xl font-black text-slate-950 text-base sm:text-lg bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 active:scale-[0.98] transition-all cursor-pointer animate-glow-pulse"
             >
               <div className="p-1.5 bg-slate-950/15 rounded-xl group-hover:scale-110 transition">
                 <Camera className="w-6 h-6 text-slate-950" />
               </div>
-              <span>📸 صوّر نتيجة الماتش</span>
+              <span><span className="inline-block animate-bounce-soft">📸</span> صوّر نتيجة الماتش</span>
               <span className="absolute -top-1 -right-1 flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>

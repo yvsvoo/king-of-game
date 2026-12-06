@@ -83,7 +83,7 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
       <div className="px-4 py-3 border-b border-slate-800/80 bg-slate-950/30">
         {champion ? (
           <div className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-transparent border border-amber-500/40 px-3 py-2">
-            <span className="text-lg leading-none">🏆</span>
+            <span className="text-lg leading-none inline-block animate-bounce-soft">🏆</span>
             <p className="text-xs sm:text-sm font-black text-amber-300">
               {champion.name} وصل لـ {target} نقطة — بطل السيزون! 👑
             </p>
@@ -92,7 +92,7 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <span className="text-[11px] sm:text-xs font-bold text-slate-300">
-                🎯 سباق الـ {target} نقطة — أول واحد يوصل يكسب السيزون
+                <span className="inline-block animate-float-slow">🎯</span> سباق الـ {target} نقطة — أول واحد يوصل يكسب السيزون
               </span>
               <span className="text-[11px] sm:text-xs font-black text-amber-300 whitespace-nowrap">
                 {leader ? `${leader.name}: ${leaderPoints}/${target}` : `0/${target}`}
@@ -100,9 +100,11 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
             </div>
             <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-300 to-yellow-400 transition-all"
+                className="relative h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-300 to-yellow-400 transition-all overflow-hidden"
                 style={{ width: `${progress}%` }}
-              />
+              >
+                <div className="absolute inset-y-0 w-1/3 bg-white/30 blur-[2px] animate-shimmer" />
+              </div>
             </div>
             {leader && (
               <p className="text-[10px] text-slate-400 mt-1">
@@ -143,7 +145,8 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
                 <tr
                   key={player.id}
                   onClick={() => onSelectPlayer(player)}
-                  className={`group cursor-pointer transition-all ${
+                  style={{ animationDelay: `${index * 70}ms` }}
+                  className={`group cursor-pointer transition-all animate-fade-slide-in ${
                     isKing
                       ? 'bg-gradient-to-r from-amber-500/[0.12] via-slate-900/60 to-transparent hover:from-amber-500/[0.18]'
                       : isCurrentMe
@@ -156,7 +159,7 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
                   <td className="py-3 px-2.5 text-center font-black">
                     {isKing ? (
                       <div className="flex items-center justify-center">
-                        <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950 text-xs shadow-md shadow-amber-500/30">
+                        <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950 text-xs shadow-md shadow-amber-500/30 animate-bounce-soft">
                           👑
                         </span>
                       </div>
@@ -254,7 +257,7 @@ export const StandingsTable = ({ players = [], onSelectPlayer, currentPlayerId, 
 
                   {/* Points (نقط) */}
                   <td className="py-3 px-3 text-center">
-                    <span className="inline-block px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 font-black text-xs sm:text-sm border border-amber-500/30 shadow-inner">
+                    <span className="inline-block px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 font-black text-xs sm:text-sm border border-amber-500/30 shadow-inner animate-pop-in">
                       {player.points || 0}
                     </span>
                   </td>

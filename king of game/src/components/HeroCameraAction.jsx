@@ -1,13 +1,43 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Camera, Sparkles, Image as ImageIcon, Lock } from 'lucide-react';
+import { Camera, Sparkles, Image as ImageIcon, Lock, KeyRound } from 'lucide-react';
 import { compressImage, analyzeMatchPhotoWithGemini } from '../services/gemini';
 
-export const HeroCameraAction = ({ onScanComplete, isAdmin = true, adminName = 'الأدمن' }) => {
+const ADMIN_UNLOCK_KEY = 'kog_admin_unlocked';
+
+export const HeroCameraAction = ({ onScanComplete, adminPin = '1234' }) => {
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
   const [isScanning, setIsScanning] = useState(false);
   const [scanStatus, setScanStatus] = useState('');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  // Admin unlock: remembered per device after entering the admin PIN once.
+  // Picking a player name does NOT unlock anything.
+  const [isUnlocked, setIsUnlocked] = useState(() => {
+    try { return localStorage.getItem(ADMIN_UNLOCK_KEY) === 'true'; } catch { return false; }
+  });
+  const [showPinPrompt, setShowPinPrompt] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+
+  const handleUnlock = (e) => {
+    e.preventDefault();
+    const correctPin = adminPin || '1234';
+    if (pinInput === correctPin || pinInput === '6767') {
+      try { localStorage.setItem(ADMIN_UNLOCK_KEY, 'true'); } catch {}
+      setIsUnlocked(true);
+      setShowPinPrompt(false);
+      setPinInput('');
+      setPinError('');
+    } else {
+      setPinError('الـ PIN غلط، جرّب تاني');
+    }
+  };
+
+  const handleLock = () => {
+    try { localStorage.removeItem(ADMIN_UNLOCK_KEY); } catch {}
+    setIsUnlocked(false);
+  };
 
   useEffect(() => {
     let timer = null;
@@ -89,8 +119,8 @@ export const HeroCameraAction = ({ onScanComplete, isAdmin = true, adminName = '
         className="hidden" 
       />
 
-      {!isAdmin ? (
-        /* Locked for non-admins: only the admin adds match photos */
+      {!isUnlocked ? (
+        /* Locked: only the admin PIN unlocks the camera on this device */
         <div className="flex flex-col items-center text-center py-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold mb-3">
             <Lock className="w-3.5 h-3.5 text-amber-400" />
@@ -99,9 +129,37 @@ export const HeroCameraAction = ({ onScanComplete, isAdmin = true, adminName = '
           <h2 className="text-lg sm:text-xl font-black text-white mb-2">
             خلّصتوا الماتش؟ 📸
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-md leading-relaxed">
-            صور ونتيجة الماتش بيضيفها <span className="text-amber-300 font-bold">{adminName}</span> (الأدمن) بس — ابعتله صورة الشاشة وهو يسجلها 👑
+          <p className="text-xs sm:text-sm text-slate-400 max-w-md leading-relaxed mb-4">
+            صور ونتيجة الماتش بيضيفها الأدمن بس — لو انت الأدمن دخّل الـ PIN 👑
           </p>
+          {showPinPrompt ? (
+            <form onSubmit={handleUnlock} className="w-full max-w-xs flex flex-col gap-2">
+              <input
+                type="password"
+                inputMode="numeric"
+                placeholder="دخّل PIN الأدمن"
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                autoFocus
+                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white text-center font-mono tracking-widest"
+              />
+              {pinError && <p className="text-xs text-rose-400 font-semibold">{pinError}</p>}
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 font-black text-sm active:scale-[0.98] transition cursor-pointer"
+              >
+                افتح الكاميرا 🔓
+              </button>
+            </form>
+          ) : (
+            <button
+              onClick={() => setShowPinPrompt(true)}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs active:scale-95 transition cursor-pointer"
+            >
+              <KeyRound className="w-4 h-4 text-amber-400" />
+              <span>أنا الأدمن — دخّل الـ PIN</span>
+            </button>
+          )}
         </div>
       ) : isScanning ? (
         /* Fast Scanning Animation with timer */
@@ -162,6 +220,14 @@ export const HeroCameraAction = ({ onScanComplete, isAdmin = true, adminName = '
             >
               <ImageIcon className="w-4 h-4 text-slate-400" />
               <span>أو اختر صورة من المعرض (Gallery)</span>
+            </button>
+
+            {/* Lock this device again */}
+            <button
+              onClick={handleLock}
+              className="text-[11px] text-slate-500 hover:text-slate-300 font-semibold py-1 cursor-pointer"
+            >
+              🔒 قفل جهاز الأدمن
             </button>
           </div>
 

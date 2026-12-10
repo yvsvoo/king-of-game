@@ -53,11 +53,7 @@ export const AdminModal = ({
   const [newAdminPin, setNewAdminPin] = useState(settings?.admin_pin || '1234');
   const [targetPoints, setTargetPoints] = useState(settings?.season_target_points || 30);
 
-  // Admin player (only they can add match photos) & champions hall of fame
-  const defaultAdminId = settings?.admin_player_id
-    || players.find(p => (p.name || '').trim() === 'ياسو')?.id
-    || '';
-  const [adminPlayerId, setAdminPlayerId] = useState(defaultAdminId);
+  // Champions hall of fame form state
   const [championPlayerId, setChampionPlayerId] = useState(players[0]?.id || '');
   const [championSeason, setChampionSeason] = useState(
     Math.max(1, Number(settings?.current_season || 1) - 1)
@@ -194,8 +190,7 @@ export const AdminModal = ({
     await saveAdminSettings({
       admin_pin: newAdminPin,
       current_season: Number(currentSeason),
-      season_target_points: Math.max(1, Number(targetPoints) || 30),
-      admin_player_id: adminPlayerId || null
+      season_target_points: Math.max(1, Number(targetPoints) || 30)
     });
     alert('تم حفظ الإعدادات بنجاح!');
   };
@@ -634,22 +629,6 @@ export const AdminModal = ({
                         المتصدر الحالي: {leader.name} — {leader.points || 0} نقطة
                       </p>
                     )}
-                  </div>
-                  {/* Who is the admin? Only they can add match photos */}
-                  <div className="mb-3">
-                    <label className="block text-[10px] text-slate-400 mb-1 flex items-center gap-1">
-                      <Shield className="w-3 h-3 text-amber-400" />
-                      <span>مين الأدمن؟ (بس هو اللي يقدر يصوّر نتائج الماتشات 📸)</span>
-                    </label>
-                    <select
-                      value={adminPlayerId}
-                      onChange={(e) => setAdminPlayerId(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
-                    >
-                      {players.map(p => (
-                        <option key={p.id} value={p.id}>{p.name}</option>
-                      ))}
-                    </select>
                   </div>
                   <div className="flex flex-col sm:flex-row items-center gap-2">
                     <button

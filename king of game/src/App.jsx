@@ -100,15 +100,6 @@ export function App() {
 
   const currentPlayer = players.find(p => p.id === currentPlayerId);
 
-  // Admin gate: only the admin player can add match photos (scan).
-  // Falls back to the player named "ياسو" when no admin is set yet;
-  // if no admin can be determined, everyone can scan (legacy behaviour).
-  const adminPlayerId = settings?.admin_player_id
-    || players.find(p => (p.name || '').trim() === 'ياسو')?.id
-    || null;
-  const adminPlayer = players.find(p => p.id === adminPlayerId) || null;
-  const isAdmin = !adminPlayerId || currentPlayerId === adminPlayerId;
-
   // Season champions hall of fame (shared via settings)
   const champions = settings?.champions || [];
 
@@ -222,9 +213,9 @@ export function App() {
       <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-5">
         
         {/* Top Hero Camera Scan Button (Prominent & Easy to Reach) */}
+        {/* Camera unlocks with the admin PIN, remembered per device */}
         <HeroCameraAction
-          isAdmin={isAdmin}
-          adminName={adminPlayer?.name || 'الأدمن'}
+          adminPin={settings?.admin_pin || '1234'}
           onScanComplete={(data) => setScannedData(data)}
         />
 

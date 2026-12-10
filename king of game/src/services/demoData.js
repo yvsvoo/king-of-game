@@ -98,9 +98,6 @@ export const INITIAL_SETTINGS = {
   league_name: "دوري كينج اوف جيم 2026",
   // Season race: first player to reach this many points wins the season
   season_target_points: 30,
-  // Only this player (by id) can add match photos; null = fall back to the
-  // player named "ياسو", and if none exists everyone can scan (legacy)
-  admin_player_id: null,
   // Season champions hall of fame: [{ season, player_id, player_name, points, tens }]
   champions: []
 };

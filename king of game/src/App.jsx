@@ -18,7 +18,8 @@ import {
   subscribeToSettings, 
   recordMatch,
   getSeasonChampion,
-  archiveSeasonAndReset
+  archiveSeasonAndReset,
+  saveAdminSettings
 } from './services/firebase';
 import { broadcastMatchPush } from './services/notifications';
 
@@ -99,6 +100,18 @@ export function App() {
 
   const currentPlayer = players.find(p => p.id === currentPlayerId);
 
+  // Admin gate: only the admin player can add match photos (scan).
+  // Falls back to the player named "ياسو" when no admin is set yet;
+  // if no admin can be determined, everyone can scan (legacy behaviour).
+  const adminPlayerId = settings?.admin_player_id
+    || players.find(p => (p.name || '').trim() === 'ياسو')?.id
+    || null;
+  const adminPlayer = players.find(p => p.id === adminPlayerId) || null;
+  const isAdmin = !adminPlayerId || currentPlayerId === adminPlayerId;
+
+  // Season champions hall of fame (shared via settings)
+  const champions = settings?.champions || [];
+
   // Season race: first player to reach the target points wins the season
   const targetPoints = settings?.season_target_points || 30;
   const champion = getSeasonChampion(players, targetPoints);
@@ -128,7 +141,25 @@ export function App() {
   // Archive the finished season and start the next one
   const handleArchiveChampion = async () => {
     if (!champion) return;
-    await archiveSeasonAndReset(players, settings?.current_season || 1, champion);
+    const seasonNumber = settings?.current_season || 1;
+    await archiveSeasonAndReset(players, seasonNumber, champion);
+    // Also record the champion in the shared hall of fame (settings),
+    // so it shows in the champion's profile on every device.
+    const existingChampions = settings?.champions || [];
+    const alreadyRecorded = existingChampions.some(
+      (c) => Number(c.season) === Number(seasonNumber) && c.player_id === champion.id
+    );
+    if (!alreadyRecorded) {
+      await saveAdminSettings({
+        champions: [...existingChampions, {
+          season: Number(seasonNumber),
+          player_id: champion.id,
+          player_name: champion.name,
+          points: champion.points || 0,
+          tens: champion.tens || 0
+        }]
+      });
+    }
     setDismissedChampionKey(null);
     setShowChampion(false);
   };
@@ -192,6 +223,8 @@ export function App() {
         
         {/* Top Hero Camera Scan Button (Prominent & Easy to Reach) */}
         <HeroCameraAction
+          isAdmin={isAdmin}
+          adminName={adminPlayer?.name || 'الأدمن'}
           onScanComplete={(data) => setScannedData(data)}
         />
 
@@ -288,6 +321,9 @@ export function App() {
           player={selectedProfilePlayer}
           currentUser={currentPlayer}
           allMatches={matches}
+          allPlayers={players}
+          champions={champions}
+          currentSeason={settings?.current_season || 1}
           onClose={() => setSelectedProfilePlayer(null)}
           onShareMatch={(m) => setActiveShareMatch(m)}
         />

@@ -53,6 +53,16 @@ export const AdminModal = ({
   const [newAdminPin, setNewAdminPin] = useState(settings?.admin_pin || '1234');
   const [targetPoints, setTargetPoints] = useState(settings?.season_target_points || 30);
 
+  // Admin player (only they can add match photos) & champions hall of fame
+  const defaultAdminId = settings?.admin_player_id
+    || players.find(p => (p.name || '').trim() === 'ياسو')?.id
+    || '';
+  const [adminPlayerId, setAdminPlayerId] = useState(defaultAdminId);
+  const [championPlayerId, setChampionPlayerId] = useState(players[0]?.id || '');
+  const [championSeason, setChampionSeason] = useState(
+    Math.max(1, Number(settings?.current_season || 1) - 1)
+  );
+
   // Current leader (context for the season target)
   const leader = players.length
     ? [...players].sort((a, b) => (b.points || 0) - (a.points || 0))[0]
@@ -184,9 +194,42 @@ export const AdminModal = ({
     await saveAdminSettings({
       admin_pin: newAdminPin,
       current_season: Number(currentSeason),
-      season_target_points: Math.max(1, Number(targetPoints) || 30)
+      season_target_points: Math.max(1, Number(targetPoints) || 30),
+      admin_player_id: adminPlayerId || null
     });
     alert('تم حفظ الإعدادات بنجاح!');
+  };
+
+  // Season champions hall of fame (shared via settings)
+  const handleAddChampion = async () => {
+    const champPlayer = players.find(p => p.id === championPlayerId);
+    if (!champPlayer) {
+      alert('اختار اللاعب البطل الأول');
+      return;
+    }
+    const seasonNum = Math.max(1, Number(championSeason) || 1);
+    const existing = settings?.champions || [];
+    if (existing.some(c => Number(c.season) === seasonNum)) {
+      if (!confirm(`الموسم ${seasonNum} عنده بطل مسجل أصلاً. عايز تبدله بـ ${champPlayer.name}؟`)) return;
+    }
+    const updated = [
+      ...existing.filter(c => Number(c.season) !== seasonNum),
+      {
+        season: seasonNum,
+        player_id: champPlayer.id,
+        player_name: champPlayer.name,
+        points: champPlayer.points || 0,
+        tens: champPlayer.tens || 0
+      }
+    ].sort((a, b) => a.season - b.season);
+    await saveAdminSettings({ champions: updated });
+    alert(`تم تسجيل ${champPlayer.name} بطلاً للموسم ${seasonNum}! 🏆`);
+  };
+
+  const handleRemoveChampion = async (seasonNum) => {
+    if (!confirm(`هل أنت متأكد من حذف بطل الموسم ${seasonNum} من سجل البطولات؟`)) return;
+    const updated = (settings?.champions || []).filter(c => Number(c.season) !== Number(seasonNum));
+    await saveAdminSettings({ champions: updated });
   };
 
   const handleSaveGeminiKey = () => {
@@ -592,6 +635,22 @@ export const AdminModal = ({
                       </p>
                     )}
                   </div>
+                  {/* Who is the admin? Only they can add match photos */}
+                  <div className="mb-3">
+                    <label className="block text-[10px] text-slate-400 mb-1 flex items-center gap-1">
+                      <Shield className="w-3 h-3 text-amber-400" />
+                      <span>مين الأدمن؟ (بس هو اللي يقدر يصوّر نتائج الماتشات 📸)</span>
+                    </label>
+                    <select
+                      value={adminPlayerId}
+                      onChange={(e) => setAdminPlayerId(e.target.value)}
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                    >
+                      {players.map(p => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </div>
                   <div className="flex flex-col sm:flex-row items-center gap-2">
                     <button
                       type="button"
@@ -609,6 +668,67 @@ export const AdminModal = ({
                       <span>تتويج بطل الموسم وأرشفته وبدء موسم جديد 🏆</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Season Champions Hall of Fame */}
+                <div className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800">
+                  <h5 className="text-xs font-bold text-amber-300 mb-2 flex items-center gap-1.5">
+                    <Trophy className="w-4 h-4 text-amber-400" />
+                    <span>أبطال المواسم 🏆</span>
+                  </h5>
+                  {(settings?.champions || []).length > 0 ? (
+                    <div className="space-y-1.5 mb-3">
+                      {(settings.champions || []).map(c => (
+                        <div key={c.season} className="flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+                          <span className="font-bold text-slate-200">
+                            🏆 الموسم {c.season} — <span className="text-amber-300">{c.player_name}</span>
+                            {c.points ? <span className="text-slate-400 font-medium"> ({c.points} نقطة)</span> : null}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveChampion(c.season)}
+                            className="p-1 rounded text-rose-400 hover:bg-rose-500/10"
+                            title="حذف البطل من السجل"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-slate-400 mb-3">لسه مفيش أبطال مسجلين.</p>
+                  )}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[10px] text-slate-400 mb-1">اللاعب البطل</label>
+                      <select
+                        value={championPlayerId}
+                        onChange={(e) => setChampionPlayerId(e.target.value)}
+                        className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                      >
+                        {players.map(p => (
+                          <option key={p.id} value={p.id}>{p.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] text-slate-400 mb-1">رقم الموسم</label>
+                      <input
+                        type="number"
+                        min="1"
+                        value={championSeason}
+                        onChange={(e) => setChampionSeason(e.target.value)}
+                        className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddChampion}
+                    className="mt-2 w-full px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-yellow-300 border border-yellow-500/40 text-xs font-bold"
+                  >
+                    سجّل البطل 🏆
+                  </button>
                 </div>
 
                 {/* Google Gemini API Key */}

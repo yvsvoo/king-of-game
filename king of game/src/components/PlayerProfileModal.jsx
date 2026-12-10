@@ -5,6 +5,9 @@ export const PlayerProfileModal = ({
   player, 
   currentUser, 
   allMatches = [], 
+  allPlayers = [],
+  champions = [],
+  currentSeason = 1,
   onClose,
   onShareMatch
 }) => {
@@ -12,15 +15,75 @@ export const PlayerProfileModal = ({
 
   const isCurrentUser = currentUser?.id === player.id;
 
+  // Only this season's matches count for the profile stats
+  const seasonMatches = allMatches.filter(m => (m.season || 1) === Number(currentSeason));
+
   const winRate = player.played > 0 
     ? Math.round(((player.won || 0) / player.played) * 100) 
     : 0;
 
-  // Find player's biggest victory
+  // Max win streak — computed from the season's matches, oldest to newest
+  const seasonMatchesChrono = [...seasonMatches].sort((a, b) => {
+    const tA = a.created_at?.toMillis ? a.created_at.toMillis() : (a.created_at || 0);
+    const tB = b.created_at?.toMillis ? b.created_at.toMillis() : (b.created_at || 0);
+    return tA - tB;
+  });
+  let computedBestStreak = 0;
+  let streakRun = 0;
+  seasonMatchesChrono.forEach(m => {
+    const homeIds = m.home_player_ids || [m.home_player_id, m.home_player_id_2].filter(Boolean);
+    const awayIds = m.away_player_ids || [m.away_player_id, m.away_player_id_2].filter(Boolean);
+    const iAmHome = homeIds.includes(player.id);
+    const iAmAway = awayIds.includes(player.id);
+    if (!iAmHome && !iAmAway) return;
+    const won = (iAmHome && m.home_score > m.away_score) || (iAmAway && m.away_score > m.home_score);
+    if (won) {
+      streakRun += 1;
+      computedBestStreak = Math.max(computedBestStreak, streakRun);
+    } else {
+      streakRun = 0;
+    }
+  });
+  // Highest streak ever recorded for this player (matches or stored value)
+  const bestStreak = Math.max(computedBestStreak, player.best_streak || 0);
+
+  // Season championships won by this player (hall of fame)
+  const myChampionships = (champions || [])
+    .filter(c => c.player_id === player.id || (c.player_name && c.player_name === player.name))
+    .sort((a, b) => (a.season || 0) - (b.season || 0));
+
+  // Record against every other player this season (1v1 and 2v2)
+  const opponentStats = [];
+  allPlayers.forEach(opp => {
+    if (opp.id === player.id) return;
+    let played = 0, wins = 0, losses = 0, draws = 0, gf = 0, ga = 0;
+    seasonMatches.forEach(m => {
+      const homeIds = m.home_player_ids || [m.home_player_id, m.home_player_id_2].filter(Boolean);
+      const awayIds = m.away_player_ids || [m.away_player_id, m.away_player_id_2].filter(Boolean);
+      const iAmHome = homeIds.includes(player.id);
+      const iAmAway = awayIds.includes(player.id);
+      const oppHome = homeIds.includes(opp.id);
+      const oppAway = awayIds.includes(opp.id);
+      // Count only matches where they faced each other (opposite teams)
+      if (!((iAmHome && oppAway) || (iAmAway && oppHome))) return;
+      played++;
+      const myScore = iAmHome ? m.home_score : m.away_score;
+      const oppScore = iAmHome ? m.away_score : m.home_score;
+      gf += myScore;
+      ga += oppScore;
+      if (myScore > oppScore) wins++;
+      else if (oppScore > myScore) losses++;
+      else draws++;
+    });
+    if (played > 0) opponentStats.push({ opp, played, wins, losses, draws, gf, ga });
+  });
+  opponentStats.sort((a, b) => b.played - a.played || b.wins - a.wins);
+
+  // Find player's biggest victory (this season)
   let biggestWin = null;
   let maxGoalDiff = 0;
 
-  allMatches.forEach(m => {
+  seasonMatches.forEach(m => {
     if (m.home_player_id === player.id && m.home_score > m.away_score) {
       const diff = m.home_score - m.away_score;
       if (diff > maxGoalDiff) {
@@ -57,7 +120,7 @@ export const PlayerProfileModal = ({
   let opponentGoals = 0;
 
   if (currentUser && !isCurrentUser) {
-    h2hMatches = allMatches.filter(m => 
+    h2hMatches = seasonMatches.filter(m => 
       (m.home_player_id === currentUser.id && m.away_player_id === player.id) ||
       (m.home_player_id === player.id && m.away_player_id === currentUser.id)
     );
@@ -142,12 +205,35 @@ export const PlayerProfileModal = ({
             <span className="text-lg font-black text-emerald-400">{winRate}%</span>
           </div>
           <div className="p-2.5 rounded-2xl bg-slate-950/70 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block mb-0.5">أفضل سلسلة</span>
+            <span className="text-[10px] text-slate-400 block mb-0.5">أعلى استريك 🔥</span>
             <span className="text-sm font-black text-yellow-300 mt-1 block">
-              🔥 {player.best_streak || 0}
+              🔥 {bestStreak}
             </span>
           </div>
         </div>
+
+        {/* Season Championships (hall of fame) */}
+        {myChampionships.length > 0 && (
+          <div className="mb-4 p-3 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-transparent border border-amber-500/40">
+            <div className="flex items-center gap-2 mb-1.5">
+              <Trophy className="w-4 h-4 text-amber-400" />
+              <span className="text-xs sm:text-sm font-black text-amber-300">
+                بطل المواسم 🏆 ×{myChampionships.length}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {myChampionships.map((c) => (
+                <span
+                  key={c.season}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shadow-sm"
+                  title={`بطل الموسم ${c.season}${c.points ? ` — ${c.points} نقطة` : ''}`}
+                >
+                  🏆 الموسم {c.season}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Biggest Win Card */}
         {biggestWin && (
@@ -171,6 +257,48 @@ export const PlayerProfileModal = ({
             </span>
           </div>
         )}
+
+        {/* Record against every player this season */}
+        <div className="mt-4 pt-3 border-t border-slate-800">
+          <div className="flex items-center gap-1.5 mb-2.5">
+            <Swords className="w-4 h-4 text-amber-400" />
+            <h4 className="text-xs sm:text-sm font-black text-slate-200">
+              سجله ضد كل لاعب في الموسم ⚔️
+            </h4>
+          </div>
+
+          {opponentStats.length > 0 ? (
+            <div className="space-y-1.5">
+              {opponentStats.map(({ opp, played, wins, losses, draws, gf, ga }) => (
+                <div
+                  key={opp.id}
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0"
+                      style={{ backgroundColor: `${opp.color || '#3b82f6'}20`, color: opp.color || '#3b82f6' }}
+                    >
+                      {opp.avatar || '⚽'}
+                    </div>
+                    <span className="font-black text-slate-100 truncate">{opp.name}</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 shrink-0 font-bold">
+                    <span className="text-slate-400 font-medium">{played} ماتش</span>
+                    <span className="text-emerald-400">كسب {wins}</span>
+                    <span className="text-rose-400">خسر {losses}</span>
+                    {draws > 0 && <span className="text-slate-400">تعادل {draws}</span>}
+                    <span className="text-slate-500 font-changa">{gf}-{ga}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl bg-slate-950 text-center text-xs text-slate-400">
+              لسه ملعبش ماتشات في الموسم ده! 🎮
+            </div>
+          )}
+        </div>
 
         {/* Head-to-Head (H2H) against current user */}
         {currentUser && !isCurrentUser ? (

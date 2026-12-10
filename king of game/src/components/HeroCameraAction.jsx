@@ -1,8 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Camera, Sparkles, Image as ImageIcon } from 'lucide-react';
+import { Camera, Sparkles, Image as ImageIcon, Lock } from 'lucide-react';
 import { compressImage, analyzeMatchPhotoWithGemini } from '../services/gemini';
 
-export const HeroCameraAction = ({ onScanComplete }) => {
+export const HeroCameraAction = ({ onScanComplete, isAdmin = true, adminName = 'الأدمن' }) => {
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
   const [isScanning, setIsScanning] = useState(false);
@@ -89,7 +89,21 @@ export const HeroCameraAction = ({ onScanComplete }) => {
         className="hidden" 
       />
 
-      {isScanning ? (
+      {!isAdmin ? (
+        /* Locked for non-admins: only the admin adds match photos */
+        <div className="flex flex-col items-center text-center py-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold mb-3">
+            <Lock className="w-3.5 h-3.5 text-amber-400" />
+            <span>إضافة الماتشات للأدمن بس 🔒</span>
+          </div>
+          <h2 className="text-lg sm:text-xl font-black text-white mb-2">
+            خلّصتوا الماتش؟ 📸
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-400 max-w-md leading-relaxed">
+            صور ونتيجة الماتش بيضيفها <span className="text-amber-300 font-bold">{adminName}</span> (الأدمن) بس — ابعتله صورة الشاشة وهو يسجلها 👑
+          </p>
+        </div>
+      ) : isScanning ? (
         /* Fast Scanning Animation with timer */
         <div className="flex flex-col items-center justify-center py-6 text-center">
           <div className="relative w-20 h-20 mb-4 flex items-center justify-center">
